@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Complete Kudos price list catalog with products, sizes, finishes and prices from the September 2026 list.">
+  <title>Full Product Catalog | Kudos Buildpro</title>
+  <link rel="icon" href="assets/images/logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .catalog-intro { padding: 140px 0 48px; background: var(--paper, #f5f2eb); }
+    .catalog-intro h1 { margin: 12px 0; font-size: clamp(42px, 7vw, 76px); font-weight: 400; }
+    .catalog-intro p:last-child { max-width: 680px; color: #62615c; }
+    .catalog-pages { padding-block: 30px 90px; }
+    .catalog-index { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:8px 20px; margin-bottom:36px; }
+    .catalog-index a { padding:12px 14px; background:#eeeae1; text-decoration:none; }
+    .catalog-category { scroll-margin-top:90px; margin:52px 0; }
+    .catalog-category > h2 { padding-bottom:14px; border-bottom:1px solid #bbb5aa; }
+    .catalog-page { margin: 28px auto; max-width: 1000px; background: white; box-shadow: 0 10px 36px #17171718; }
+    .catalog-page summary { cursor: pointer; padding: 16px 20px; font-weight: 650; background: #eeeae1; }
+    .catalog-page img { width: 100%; height: auto; }
+    .catalog-top { display:flex; justify-content:space-between; align-items:center; gap:16px; margin: 20px 0; }
+    @media print { .site-nav,.catalog-intro .actions,.catalog-page summary { display:none!important } .catalog-page:not([open]) img { display:block!important } }
+  </style>
+</head>
+<body>
+  <header class="site-nav is-solid"><div class="wrap nav-row"><a class="brand" href="index.html#top"><img src="assets/images/logo.png" alt="Kudos Buildpro"></a><nav class="nav-links" aria-label="Main navigation"><a href="products.html">Shop</a><a href="catalog.html">Price list</a><a href="index.html#contact">Contact</a></nav><a class="button button--line nav-cta" href="index.html#contact">Get a quote</a></div></header>
+  <main>
+    <section class="catalog-intro"><div class="wrap"><p class="kicker">Kudos Buildpro · WEF 01.09.2026</p><h1>Full shop catalog</h1><p>All products, categories, sizes, stocked colors and prices shown in the supplied price list. Open a sheet to view its original rows and product details.</p><div class="actions"><a class="button button--dark" href="products.html">Shop products</a></div></div></section>
+    <section class="catalog-pages wrap" aria-label="Complete price list sheets"><div class="catalog-top"><h2>Browse by category</h2><button class="button button--line" id="toggle-sheets" type="button">Open all sheets</button></div><nav class="catalog-index" id="catalog-index" aria-label="Product categories"></nav><div id="sheets"></div></section>
+  </main>
+  <script>
+    const categories = [
+      ['Artistic Series Handles',3,6],['Teak Wood Series Handles',6,7],['Aluminium Edge Profile Handles',8,9],['Aluminium Long Handles',10,13],['SS Handles',13,16],['Concealed Sliding Handle',16,18],['Wooden Knobs',18,18],['Knobs',19,25],["Kid’s Room Knobs",25,27],['Folding Handles',28,29],['Air Ventilator (Jali)',30,30],['Legs for Sofas Furniture',31,32],['Cabinet Magnets',32,32],['Right Angle Bracket',32,32],['Glass Bracket',33,33],['Clothes Dryer Hanger',33,33],['Glass Self',34,34],['Key Hole Cover',34,34],['Cloth Hook',35,36],['Key Holder',36,36],['Decorative Profile',37,37],['Cabinet Handles / Gola Profile',38,38],['Curtain Pipe',39,39]
+    ];
+    const root = document.querySelector('#sheets');
+    const index = document.querySelector('#catalog-index');
+    categories.forEach(([name, first, last], categoryIndex) => {
+      const section = document.createElement('section');
+      section.className = 'catalog-category';
+      section.id = `category-${categoryIndex}`;
+      const heading = document.createElement('h2');
+      heading.textContent = name;
+      section.append(heading);
+      const jump = document.createElement('a');
+      jump.href = `#category-${categoryIndex}`;
+      jump.textContent = `${name} · ${first}${first !== last ? `–${last}` : ''}`;
+      index.append(jump);
+      for (let page = first; page <= last; page++) {
+        const sheet = document.createElement('details');
+        sheet.className = 'catalog-page';
+        const title = document.createElement('summary');
+        title.textContent = `${name} · Price list page ${page}`;
+        const img = document.createElement('img');
+        img.src = `price-pages/KUDOS Price List WEF 01.09.2026_page-${String(page).padStart(4, '0')}.jpg`;
+        img.alt = `${name}, price list page ${page}, including product sizes, colors and prices`;
+        img.loading = 'lazy';
+        sheet.append(title, img);
+        section.append(sheet);
+      }
+      root.append(section);
+    });
+    document.querySelector('#toggle-sheets').addEventListener('click', event => {
+      const sheets = [...document.querySelectorAll('.catalog-page')];
+      const open = sheets.some(sheet => !sheet.open);
+      sheets.forEach(sheet => sheet.open = open);
+      event.currentTarget.textContent = open ? 'Close all sheets' : 'Open all sheets';
+    });
+  </script>
+</body>
+</html>
+
+
+
