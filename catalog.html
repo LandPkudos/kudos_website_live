@@ -22,12 +22,22 @@
     .catalog-top { display:flex; justify-content:space-between; align-items:center; gap:16px; margin: 20px 0; }
     @media print { .site-nav,.catalog-intro .actions,.catalog-page summary { display:none!important } .catalog-page:not([open]) img { display:block!important } }
   </style>
-</head>
+<link rel="stylesheet" href="collections.css"><script defer src="collections.js"></script></head>
 <body>
-  <header class="site-nav is-solid"><div class="wrap nav-row"><a class="brand" href="index.html#top"><img src="assets/images/logo.png" alt="Kudos Buildpro"></a><nav class="nav-links" aria-label="Main navigation"><a href="products.html">Shop</a><a href="catalog.html">Price list</a><a href="index.html#contact">Contact</a></nav><a class="button button--line nav-cta" href="index.html#contact">Get a quote</a></div></header>
+  <header class="site-nav is-solid compact-nav"><div class="wrap nav-row"><a class="brand" href="index.html#top"><img src="assets/images/logo.png" alt="Kudos Buildpro"></a><nav class="nav-links" aria-label="Main navigation"><a href="index.html#top">Home</a><a href="products.html">Shop</a><a href="catalog.html">Full catalog</a><a href="index.html#story">About</a><a href="index.html#contact">Contact</a></nav><a class="button button--line nav-cta" href="index.html#contact">Get a quote</a></div></header>
   <main>
-    <section class="catalog-intro"><div class="wrap"><p class="kicker">Kudos Buildpro · WEF 01.09.2026</p><h1>Full shop catalog</h1><p>All products, categories, sizes, stocked colors and prices shown in the supplied price list. Open a sheet to view its original rows and product details.</p><div class="actions"><a class="button button--dark" href="products.html">Shop products</a></div></div></section>
-    <section class="catalog-pages wrap" aria-label="Complete price list sheets"><div class="catalog-top"><h2>Browse by category</h2><button class="button button--line" id="toggle-sheets" type="button">Open all sheets</button></div><nav class="catalog-index" id="catalog-index" aria-label="Product categories"></nav><div id="sheets"></div></section>
+    <section class="hero collection-hero">
+      <div class="wrap about-hero-layout">
+        <div class="hero-copy">
+          <p class="kicker">Kudos Buildpro · WEF 01.09.2026</p>
+          <h1>Full <em>catalog.</em></h1>
+          <p class="hero-description">Browse the complete Kudos collection by category, including sizes, finishes and prices.</p>
+          <a class="button button--line" href="#catalog-index">Browse categories ↓</a>
+        </div>
+        <figure class="about-hero-image"><img src="assets/images/cabinet-03.jpg" alt="Kudos cabinet hardware"></figure>
+      </div>
+    </section>
+    <section class="catalog-pages wrap collection-body" aria-label="Complete price list sheets"><div class="catalog-top"><h2>Browse by category</h2><button class="button button--line" id="toggle-sheets" type="button">Open all sheets</button></div><nav class="catalog-index" id="catalog-index" aria-label="Product categories"></nav><div id="sheets"></div></section>
   </main>
   <script>
     const categories = [
