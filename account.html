@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Account | Kudos Buildpro</title>
+  <link rel="icon" href="assets/images/logo.png">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="account.css">
+  <link rel="stylesheet" href="collections.css">
+  <script defer src="collections.js"></script>
+</head>
+<body>
+  <header class="site-nav is-solid compact-nav">
+    <div class="wrap nav-row">
+      <a class="brand" href="index.html"><img src="assets/images/logo.png" alt="Kudos Buildpro"></a>
+      <nav class="account-top-links" aria-label="Main navigation">
+        <a href="index.html">Home</a><a href="products.html">Shop</a><a href="catalog.html">Full catalog</a><a href="account.html" aria-current="page">Account</a>
+      </nav>
+    </div>
+  </header>
+  <main class="wrap account-page">
+    <p class="kicker">Kudos Buildpro</p>
+    <h1>My account</h1>
+    <p class="account-intro">Sign in or create your Kudos Buildpro account.</p>
+    <p id="auth-status" class="account-note" role="status" aria-live="polite"></p>
+
+    <div class="account-forms" id="auth-forms">
+      <section class="account-panel">
+        <p class="kicker">Welcome back</p>
+        <h2>Sign in</h2>
+        <form id="signin-form" class="account-fields">
+          <label>Email address
+            <input id="signin-email" type="email" placeholder="you@example.com" autocomplete="email" required>
+          </label>
+          <label>Password
+  <span class="password-field">
+    <input id="signin-password" type="password" placeholder="Enter password" autocomplete="current-password" required>
+    <button type="button" class="password-toggle" data-target="signin-password" aria-label="Show password" aria-pressed="false">Show</button>
+  </span>
+</label>
+          <button id="signin-btn" class="button button--dark" type="submit">Sign in</button>
+        </form>
+      </section>
+
+      <section class="account-panel">
+        <p class="kicker">New customer</p>
+        <h2>Create account</h2>
+        <form id="signup-form" class="account-fields">
+          <label>Full name
+            <input id="signup-name" type="text" placeholder="Your name" autocomplete="name" required>
+          </label>
+          <label>Email address
+            <input id="signup-email" type="email" placeholder="you@example.com" autocomplete="email" required>
+          </label>
+          <label>Password
+  <span class="password-field">
+    <input id="signup-password" type="password" placeholder="Enter password" autocomplete="new-password" minlength="6" required>
+    <button type="button" class="password-toggle" data-target="signup-password" aria-label="Show password" aria-pressed="false">Show</button>
+  </span>
+</label>
+          <button id="signup-btn" class="button button--dark" type="submit">Create account</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="account-layout">
+      <nav class="account-sidebar" aria-label="Account sections">
+        <a href="#profile">Customer profile</a>
+        <a href="#orders">My orders</a>
+        <a href="products.html">Continue shopping</a>
+        <button class="account-signout" type="button" disabled aria-describedby="signout-note">Sign out</button>
+        <p class="account-signout-note" id="signout-note">Available when sign-in is connected.</p>
+        <button id="signout-btn" class="button" type="button" hidden>Sign out</button>
+      </nav>
+      <div class="account-content">
+        <section class="account-panel" id="profile" aria-labelledby="profile-heading">
+          <p class="kicker">Your details</p>
+          <h2 id="profile-heading">Customer profile</h2>
+          <dl class="profile-details">
+            <div><dt>Name</dt><dd id="profile-name">Unavailable</dd></div>
+            <div><dt>Email</dt><dd id="profile-email">Unavailable</dd></div>
+            <div><dt>Phone</dt><dd id="profile-phone">Unavailable</dd></div>
+          </dl>
+          <p id="profile-note" class="account-note">Your details will appear here when account sign-in is connected.</p>
+        </section>
+        <section class="account-panel" id="orders" aria-labelledby="orders-heading">
+          <p class="kicker">Your purchases</p>
+          <h2 id="orders-heading">My orders</h2>
+          <div class="orders-empty">
+            <h3>Order history is unavailable</h3>
+            <p>Your orders will appear here once your account is connected.</p>
+            <a class="button button--dark" href="products.html">Browse products</a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="./auth.js"></script>
+</body>
+</html>
