@@ -13,16 +13,20 @@
     .catalog-intro p:last-child { max-width: 680px; color: #62615c; }
     .catalog-pages { padding-block: 30px 90px; }
     .catalog-index { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:8px 20px; margin-bottom:36px; }
-    .catalog-index a { padding:12px 14px; background:#eeeae1; text-decoration:none; }
+    .catalog-index a { padding:12px 14px; background:#eeeae1; text-decoration:none; border-radius:12px; transition:background-color .2s ease,transform .2s ease,box-shadow .2s ease; }
+    .catalog-index a:hover,.catalog-index a:focus-visible { background:var(--oak); transform:translateY(-2px); box-shadow:0 8px 18px #17171712; }
     .catalog-category { scroll-margin-top:90px; margin:52px 0; }
     .catalog-category > h2 { padding-bottom:14px; border-bottom:1px solid #bbb5aa; }
-    .catalog-page { margin: 28px auto; max-width: 1000px; background: white; box-shadow: 0 10px 36px #17171718; }
-    .catalog-page summary { cursor: pointer; padding: 16px 20px; font-weight: 650; background: #eeeae1; }
-    .catalog-page img { width: 100%; height: auto; }
+    .catalog-page { margin: 28px auto; max-width: 1000px; background: white; border-radius:18px; overflow:hidden; box-shadow: 0 10px 36px #17171718; transition:box-shadow .22s ease,transform .22s ease; }
+    .catalog-page:hover { box-shadow:0 16px 40px #17171722; transform:translateY(-2px); }
+    .catalog-page summary { cursor: pointer; padding: 16px 20px; font-weight: 650; background: #eeeae1; transition:background-color .2s ease; }
+    .catalog-page summary:hover,.catalog-page summary:focus-visible { background:var(--oak); }
+    .catalog-page img { display:block; width: 100%; height: auto; }
+    .catalog-top .button { border-radius:999px; }
     .catalog-top { display:flex; justify-content:space-between; align-items:center; gap:16px; margin: 20px 0; }
     @media print { .site-nav,.catalog-intro .actions,.catalog-page summary { display:none!important } .catalog-page:not([open]) img { display:block!important } }
   </style>
-<link rel="stylesheet" href="collections.css"><script defer src="collections.js"></script></head>
+<link rel="stylesheet" href="collections.css"><script defer src="collections.js"></script><script type="module" src="navigation-auth.js"></script></head>
 <body>
   <header class="site-nav is-solid compact-nav"><div class="wrap nav-row"><a class="brand" href="index.html#top"><img src="assets/images/logo.png" alt="Kudos Buildpro"></a><nav class="nav-links" aria-label="Main navigation"><a href="index.html#top">Home</a><a href="products.html">Shop</a><a href="catalog.html">Full catalog</a><a href="index.html#story">About</a><a href="index.html#contact">Contact</a></nav><a class="button button--line nav-cta" href="index.html#contact">Get a quote</a></div></header>
   <main>

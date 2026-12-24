@@ -19,9 +19,9 @@
 .collection-body .shop-card {
   background: #fff;
   border-color: var(--rule);
-  transition: transform .35s var(--ease), box-shadow .35s var(--ease);
+  transition: background-color .25s ease, border-color .25s ease, transform .35s var(--ease), box-shadow .35s var(--ease);
 }
-.collection-body .shop-card:hover { transform: translateY(-4px); box-shadow: 0 12px 25px #20231f12; }
+.collection-body .shop-card:hover { background: var(--oak); border-color: var(--oak-2); transform: translateY(-4px); box-shadow: 0 12px 25px #20231f12; }
 .collection-body .shop-image { transition: transform .55s var(--ease); }
 .collection-body .shop-card:hover .shop-image { transform: scale(1.025); }
 .collection-body .catalog-index a, .collection-body .catalog-page summary { background: var(--plaster-2); }

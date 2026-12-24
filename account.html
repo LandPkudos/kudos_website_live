@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="account.css">
   <link rel="stylesheet" href="collections.css">
   <script defer src="collections.js"></script>
-</head>
+<script type="module" src="navigation-auth.js"></script></head>
 <body>
   <header class="site-nav is-solid compact-nav">
     <div class="wrap nav-row">
@@ -36,7 +36,7 @@
           <label>Password
   <span class="password-field">
     <input id="signin-password" type="password" placeholder="Enter password" autocomplete="current-password" required>
-    <button type="button" class="password-toggle" data-target="signin-password" aria-label="Show password" aria-pressed="false">Show</button>
+    <button type="button" class="password-toggle" data-target="signin-password" aria-label="Show password" aria-pressed="false"><span class="password-toggle__knob" aria-hidden="true"></span><span class="password-toggle__label">Show</span></button>
   </span>
 </label>
           <button id="signin-btn" class="button button--dark" type="submit">Sign in</button>
@@ -53,10 +53,13 @@
           <label>Email address
             <input id="signup-email" type="email" placeholder="you@example.com" autocomplete="email" required>
           </label>
+          <label>Phone number
+            <input id="signup-phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel" inputmode="tel" pattern="[0-9+() -]{10,20}" required>
+          </label>
           <label>Password
   <span class="password-field">
     <input id="signup-password" type="password" placeholder="Enter password" autocomplete="new-password" minlength="6" required>
-    <button type="button" class="password-toggle" data-target="signup-password" aria-label="Show password" aria-pressed="false">Show</button>
+    <button type="button" class="password-toggle" data-target="signup-password" aria-label="Show password" aria-pressed="false"><span class="password-toggle__knob" aria-hidden="true"></span><span class="password-toggle__label">Show</span></button>
   </span>
 </label>
           <button id="signup-btn" class="button button--dark" type="submit">Create account</button>
@@ -97,6 +100,14 @@
     </div>
   </main>
 
+  <dialog class="account-dialog" id="account-message-dialog" aria-labelledby="account-message-title" aria-describedby="account-message-text">
+    <div class="account-dialog__content">
+      <p class="kicker">Kudos Buildpro</p>
+      <h2 id="account-message-title">Account notice</h2>
+      <p id="account-message-text"></p>
+      <button class="button button--dark" id="account-message-close" type="button">Continue</button>
+    </div>
+  </dialog>
   <script type="module" src="./auth.js"></script>
 </body>
 </html>

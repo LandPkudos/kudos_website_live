@@ -66,6 +66,7 @@ ul { padding: 0; list-style: none; }
 .nav-links { display: flex; gap: 24px; margin-left: auto; }
 .nav-links a { padding: 8px 0; font-size: 13px; font-weight: 560; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .22s var(--ease); }
 .nav-links a:hover { background-size: 100% 1px; }
+.nav-links a:hover, .account-top-links a:hover { background-color: var(--oak); border-radius: 6px; }
 .product-menu, .product-menu__branch { position: relative; }
 .product-menu__toggle {
   border: 0; background: transparent; color: inherit; padding: 8px 0;
@@ -118,10 +119,11 @@ ul { padding: 0; list-style: none; }
 }
 .button:hover { transform: translateY(-2px); }
 .button--fill { background: var(--oak); border-color: var(--oak); color: var(--ink); }
-.button--fill:hover { background: #fff; border-color: #fff; }
-.button--line:hover { background: var(--ink); color: var(--plaster); }
+.button--fill:hover { background: var(--oak-2); border-color: var(--oak-2); }
 .button--dark { background: var(--pine); border-color: var(--pine); color: #fff; }
 .button--dark:hover { background: var(--pine-2); border-color: var(--pine-2); }
+.button--line:hover { background: var(--oak); border-color: var(--oak-2); }
+a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; }
 .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 .hero { position: relative; background: var(--pine); color: #fff; overflow: clip; }
@@ -221,8 +223,12 @@ em { color: var(--terracotta); font-style: italic; }
 .about-details .feature-list { margin-top: 20px; }
 .about-visit { margin-top: 36px; }
 .about-visit .button { margin-top: 18px; }
+.account-callout { display:grid; grid-template-columns:1fr 1fr; gap:28px; align-items:center; padding:clamp(24px,4vw,48px); background:var(--plaster); border:1px solid #80544024; border-radius:20px; box-shadow:0 12px 32px #2525220d; transition:box-shadow .22s ease,transform .22s ease; }
+.account-callout:hover { transform:translateY(-2px); box-shadow:0 18px 40px #25252216; }
+.account-callout .button { margin-top:18px; }
 @media (max-width: 760px) {
   .about-detail-grid { grid-template-columns: 1fr; }
+  .account-callout { grid-template-columns:1fr; }
 }
 
 .categories { background: var(--plaster-2); }
@@ -494,19 +500,3 @@ input:not([type="checkbox"]):not([type="radio"]), textarea { cursor: text; }
   .account-nav { gap: 12px; }
 }
 
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  :where(h1, h2, h3, h4, p, a, button, li, label, summary, dt, dd) {
-    transition: translate .24s var(--ease), text-shadow .24s var(--ease), background-color .24s var(--ease), color .24s var(--ease), transform .24s var(--ease);
-  }
-  :where(h1, h2, h3, h4, p, a, button, li, label, summary, dt, dd):hover {
-    translate: 0 -3px;
-    text-shadow: 0 5px 12px #a56f5440;
-  }
-  :where(h1, h2, h3, h4):hover {
-    translate: 0 -5px;
-    text-shadow: 0 7px 18px #a56f5455;
-  }
-  :where(p, li, label):has(a:hover, button:hover), :where(a, button) :where(h1, h2, h3, p):hover {
-    translate: none;
-  }
-}

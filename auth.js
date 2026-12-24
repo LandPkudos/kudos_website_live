@@ -1,15 +1,40 @@
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { supabase } from './supabase-client.js'
 
-const SUPABASE_URL = 'https://fhrmsalqnqkmhgmmfaox.supabase.co'
-const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZocm1zYWxxbnFrbWhnbW1mYW94Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5MDc1NTAsImV4cCI6MjExMzQ4MzU1MH0.PF4c6xbGTmwQlf_r-3vbRtBXd582Zl0Kw0Vw5s0cMuY'
-
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
 
 const statusEl = document.getElementById('auth-status')
 const authFormsEl = document.getElementById('auth-forms')
 const signInForm = document.getElementById('signin-form')
 const signUpForm = document.getElementById('signup-form')
 const signOutBtn = document.getElementById('signout-btn')
+const signupPhoneInput = document.getElementById('signup-phone')
+const accountMessageDialog = document.getElementById('account-message-dialog')
+const accountMessageTitle = document.getElementById('account-message-title')
+const accountMessageText = document.getElementById('account-message-text')
+const accountMessageClose = document.getElementById('account-message-close')
+const returnDestination = new URLSearchParams(window.location.search).get('returnTo')
+const validReturnDestinations = new Set(['checkout', 'shop', 'catalog'])
+const requestedDestination = validReturnDestinations.has(returnDestination) ? returnDestination : ''
+
+function continueAfterAuth() {
+  if (requestedDestination === 'checkout') {
+    sessionStorage.removeItem('kudos-pending-checkout')
+    window.location.replace('products.html?checkout=1')
+  } else if (requestedDestination === 'shop') {
+    window.location.replace('products.html')
+  } else if (requestedDestination === 'catalog') {
+    window.location.replace('catalog.html')
+  }
+}
+
+function showAccountPopup(title, message) {
+  if (!accountMessageDialog || !accountMessageTitle || !accountMessageText) return
+  accountMessageTitle.textContent = title
+  accountMessageText.textContent = message
+  accountMessageDialog.showModal()
+  accountMessageClose?.focus()
+}
+
+accountMessageClose?.addEventListener('click', () => accountMessageDialog?.close())
 
 const profileNameEl = document.getElementById('profile-name')
 const profileEmailEl = document.getElementById('profile-email')
@@ -119,7 +144,7 @@ async function renderSession(session) {
     profileEmailEl.textContent = user?.email || 'Unavailable'
   }
   if (profilePhoneEl) {
-    profilePhoneEl.textContent = user?.phone || 'Unavailable'
+    profilePhoneEl.textContent = user?.phone || user?.user_metadata?.phone || 'Unavailable'
   }
   if (profileNoteEl) {
     profileNoteEl.textContent = user
@@ -137,7 +162,8 @@ document.querySelectorAll('.password-toggle').forEach((btn) => {
 
     const isHidden = input.type === 'password'
     input.type = isHidden ? 'text' : 'password'
-    btn.textContent = isHidden ? 'Hide' : 'Show'
+    const label = btn.querySelector('.password-toggle__label')
+    if (label) label.textContent = isHidden ? 'Hide' : 'Show'
     btn.setAttribute('aria-pressed', String(isHidden))
     btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password')
   })
@@ -146,29 +172,69 @@ document.querySelectorAll('.password-toggle').forEach((btn) => {
 signUpForm?.addEventListener('submit', async (event) => {
   event.preventDefault()
   const fullName = document.getElementById('signup-name')?.value.trim() || ''
-  const email = document.getElementById('signup-email')?.value.trim() || ''
+  const email = document.getElementById('signup-email')?.value.trim().toLowerCase() || ''
+  const phone = signupPhoneInput?.value.trim() || ''
+  const normalizedPhone = phone.replace(/\D/g, '')
   const password = document.getElementById('signup-password')?.value || ''
+
+  if (normalizedPhone.length < 10 || normalizedPhone.length > 15) {
+    showAccountPopup('Check your phone number', 'Enter a valid phone number with 10 to 15 digits.')
+    signupPhoneInput?.focus()
+    return
+  }
+
+  let savedRegistrations = []
+  try {
+    savedRegistrations = JSON.parse(localStorage.getItem('kudos-account-registrations') || '[]')
+  } catch {
+    savedRegistrations = []
+  }
+  if (savedRegistrations.some((entry) => entry.email === email || entry.phone === normalizedPhone)) {
+    showAccountPopup('Account already exists', 'An account has already been created with this email address or phone number. Please sign in instead.')
+    return
+  }
 
   setStatus('Creating account...')
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: { full_name: fullName },
-      emailRedirectTo: `${window.location.origin}/account.html`,
+      data: { full_name: fullName, phone },
+      emailRedirectTo: `${window.location.origin}/account.html${requestedDestination ? '?returnTo=' + encodeURIComponent(requestedDestination) : ''}`,
     },
   })
 
   if (error) {
+    const duplicateEmail = /already registered|already exists|user already/i.test(error.message || '')
+    if (duplicateEmail) {
+      setStatus('')
+      showAccountPopup('Account already exists', 'An account has already been created with this email address. Please sign in instead.')
+      return
+    }
     setStatus(error.message, true)
     return
   }
 
-  if (data.session) {
-    setStatus('Account created and signed in.')
-  } else {
-    setStatus('Account created. Check your email inbox (and spam folder) to confirm before signing in.')
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    setStatus('')
+    showAccountPopup('Account already exists', 'An account has already been created with this email address. Please sign in instead.')
+    return
   }
+
+  savedRegistrations.push({ email, phone: normalizedPhone })
+  try {
+    localStorage.setItem('kudos-account-registrations', JSON.stringify(savedRegistrations))
+  } catch {
+    // Account creation can continue when browser storage is unavailable.
+  }
+
+  if (data.session) {
+    if (requestedDestination) return continueAfterAuth()
+    showAccountPopup('Account created', 'Your account has been created and you are signed in.')
+  } else {
+    showAccountPopup('Confirm your email', 'Your account has been created. Check your email inbox, including spam, to confirm before signing in.')
+  }
+  setStatus('')
   signUpForm.reset()
 })
 
@@ -181,10 +247,16 @@ signInForm?.addEventListener('submit', async (event) => {
   const { error } = await supabase.auth.signInWithPassword({ email, password })
 
   if (error) {
+    if (/invalid login credentials|invalid credentials/i.test(error.message || '')) {
+      setStatus('')
+      showAccountPopup('Sign in unsuccessful', 'The email address or password is incorrect. Please check your details and try again.')
+      return
+    }
     setStatus(error.message, true)
     return
   }
 
+  if (requestedDestination) return continueAfterAuth()
   setStatus('Signed in.')
   signInForm.reset()
 })
@@ -201,6 +273,7 @@ signOutBtn?.addEventListener('click', async () => {
 
 const { data: { session } } = await supabase.auth.getSession()
 await renderSession(session)
+if (session && requestedDestination) continueAfterAuth()
 
 supabase.auth.onAuthStateChange((_event, nextSession) => {
   void renderSession(nextSession)
