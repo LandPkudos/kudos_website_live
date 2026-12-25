@@ -206,7 +206,7 @@ signUpForm?.addEventListener('submit', async (event) => {
         business_type: signUpForm.querySelector('.business-type').value,
         company: signUpForm.querySelector('.company').value.trim(),
       },
-      emailRedirectTo: `${window.location.origin}/account.html${requestedDestination ? '?returnTo=' + encodeURIComponent(requestedDestination) : ''}`,
+      emailRedirectTo: new URL('account.html' + (requestedDestination ? '?returnTo=' + encodeURIComponent(requestedDestination) : ''), window.location.href).href,
     },
   })
 
