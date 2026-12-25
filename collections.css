@@ -26,12 +26,44 @@
 .shop-filters {
   position: sticky;
   top: 116px;
+  max-height: calc(100dvh - 134px);
   background: #fff;
   border: 1px solid var(--rule);
   border-radius: 18px;
-  overflow: hidden;
+  overflow: auto;
 }
 .shop-filters summary { padding: 16px 18px; font-size: 17px; font-weight: 650; }
+.shop-filters summary::marker { color: var(--terracotta-deep); }
+.filter-fields {
+  display: grid;
+  gap: 15px;
+  padding: 0 16px 16px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.filter-fields label { display: grid; gap: 6px; min-width: 0; }
+.filter-fields input, .filter-fields select {
+  min-width: 0;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 9px;
+  background: var(--plaster);
+  color: var(--ink);
+  font: 400 14px var(--font-body);
+}
+.filter-fields :focus-visible { outline: 2px solid var(--terracotta-deep); outline-offset: 2px; }
+.price-range { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; border: 0; margin: 0; padding: 0; }
+.price-range legend { margin-bottom: 6px; padding: 0; }
+.filter-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-actions .view-results { display: none; background: var(--pine); color: white; }
+.filter-actions button { flex: 1; padding-inline: 9px; border: 1px solid var(--rule); border-radius: 24px; color: var(--ink); background: white; min-height: 42px; }
+.reset-filters:hover { background: var(--oak); }
+.category-panel { border-top: 1px solid var(--rule); }
+#shop-empty { background: white; padding: 24px; border-radius: 16px; }
+.shop-layout { scroll-margin-top: 116px; }
+.shop-card select { min-width: 0; }
 #category-filter {
   display: grid;
   margin: 0;
@@ -39,8 +71,6 @@
   border: 0;
   border-top: 1px solid var(--rule);
   min-width: 0;
-  max-height: 60dvh;
-  overflow-y: auto;
 }
 #category-filter label {
   display: grid;
@@ -62,7 +92,10 @@
 .shop-results .shop-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 255px), 1fr)); }
 @media (max-width: 760px) {
   .shop-layout { grid-template-columns: minmax(0, 1fr); }
-  .shop-filters { position: static; }
+  .shop-filters { position: static; max-height: none; }
+  .filter-actions .view-results { display: block; }
+  #category-filter { max-height: 36dvh; overflow-y: auto; }
+  .filter-fields input, .filter-fields select { font-size: 16px; }
 }
 .collection-body .shop-card {
   background: #fff;
