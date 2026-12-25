@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sales administration | KUDOS</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="trade.css">
+  <script type="module" src="admin.js"></script>
+</head>
+<body class="sales">
+  <header class="wrap"><a href="index.html"><img src="assets/images/logo.png" alt="KUDOS home"></a><a href="account.html">My account</a></header>
+  <main class="wrap">
+    <p class="kicker">Sales administration</p>
+    <h1>Customers &amp; discounts</h1>
+    <p id="feedback" role="status">Checking administrator access…</p>
+    <div id="controls" hidden>
+      <nav aria-label="Administration">
+        <a href="#customers">Business approvals</a>
+        <a href="#rates">B2B discounts</a>
+        <a href="#retail">Retail discounts</a>
+      </nav>
+      <section id="customers">
+        <h2>Business approvals</h2>
+        <p>Pending and declined applicants get retail prices. Choose the verified business type before approving.</p>
+        <div class="filter-row">
+          <input type="search" placeholder="Search company, phone or email" aria-label="Search customers">
+          <select aria-label="Application status"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Declined</option></select>
+          <button type="button" id="refresh">Refresh</button>
+        </div>
+        <div id="applications"></div>
+      </section>
+      <section id="rates">
+        <h2>B2B discounts</h2>
+        <p>Each approved customer gets only their category rate, even on large orders. Saving a rate updates everyone in that category.</p>
+        <div id="categories"></div>
+        <form id="new-category">
+          <label>New business type<input name="category" required maxlength="60" placeholder="Business type"></label>
+          <label>Discount (%)<input name="rate" type="number" required min="0" max="100" step="0.01"></label>
+          <button>Add category</button>
+        </form>
+      </section>
+      <section id="retail">
+        <h2>Retail discounts</h2>
+        <p>Mixed products count together. The highest qualifying discount applies when either minimum is reached. Leave both fields blank to disable a tier.</p>
+        <div id="tiers"></div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

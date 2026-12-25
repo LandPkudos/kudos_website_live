@@ -1,4 +1,29 @@
 (() => {
+  const toggle = document.querySelector('.menu-toggle');
+  const menu = document.getElementById('main-nav');
+  if (!toggle || !menu) return;
+
+  function setMenuOpen(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    menu.classList.toggle('is-open', open);
+    document.body.classList.toggle('menu-open', open);
+  }
+
+  toggle.addEventListener('click', () => setMenuOpen(!menu.classList.contains('is-open')));
+  document.addEventListener('click', event => {
+    if (!menu.classList.contains('is-open') || toggle.contains(event.target)) return;
+    if (!menu.contains(event.target) || event.target.closest('a')) setMenuOpen(false);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.classList.contains('is-open')) {
+      setMenuOpen(false);
+      toggle.focus();
+    }
+  });
+  window.matchMedia('(max-width: 960px)').addEventListener('change', () => setMenuOpen(false));
+})();
+
+(() => {
   if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const observer = new IntersectionObserver(entries => {
     entries.forEach(entry => {

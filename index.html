@@ -13,19 +13,16 @@
   <header class="site-nav is-solid" data-nav>
     <div class="wrap nav-row">
       <a class="brand" href="index.html#top" aria-label="Kudos Buildpro home"><img src="assets/images/logo.png" alt="Kudos Buildpro"></a>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="index.html#top" aria-current="page">Home</a><a href="products.html">Shop</a><a href="catalog.html">Full catalog</a>
-        <a href="#story">About</a><a href="#reviews">Reviews</a><a href="#account">Account</a><a href="#contact">Contact</a>
+      <nav class="nav-links" id="main-nav" aria-label="Main navigation">
+        <a href="#top" aria-current="page">Home</a>
+        <a href="#story">About Us</a>
+        <a href="products.html">Product Shopping</a>
+        <a href="#reviews">Reviews</a>
+        <a href="account.html">Accounts</a>
+        <a href="#contact">Contact</a>
       </nav>
-      <a class="button button--l
-       nav-cta" href="#contact">Get a quote</a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu">Menu</button>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
     </div>
-    <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation" hidden>
-      <a href="index.html#top" aria-current="page">Home</a><a href="products.html">Shop</a><a href="catalog.html">Full catalog</a>
-      <a href="#story">About</a><a href="#reviews">Reviews</a><a href="#account">Account</a><a href="#contact">Contact</a>
-      <a href="#contact">Get a quote</a>
-    </nav>
   </header>
   <main id="main">
     <section class="hero about-hero" id="top">
@@ -134,14 +131,23 @@
         </div>
       </section>
       <section class="contact section" id="contact">
-      <div class="wrap about-story">
-        <div><p class="kicker">Start a conversation</p><h2>Contact <em>our team.</em></h2></div>
-        <div>
-          <p>For product guidance, availability and quotations, contact our team.</p>
-          <p><a href="tel:+919902622382">+91 99026 22382</a></p>
-          <p><a href="mailto:southindiadistributer@gmail.com">southindiadistributer@gmail.com</a></p>
-          <p><a href="mailto:kudosworldwide@gmail.com">kudosworldwide@gmail.com</a></p>
+      <div class="wrap contact-grid">
+        <div class="contact-copy">
+          <p class="kicker">Start a conversation</p>
+          <h2>Contact <em>our team.</em></h2>
+          <p>Tell us what you need and our sales team will get in touch about products, availability or pricing.</p>
+          <a href="tel:+919902622382">+91 99026 22382</a>
+          <a href="mailto:kudosworldwide@gmail.com">kudosworldwide@gmail.com</a>
         </div>
+        <form class="contact-form" action="https://formsubmit.co/kudosworldwide@gmail.com" method="post">
+          <input type="hidden" name="_subject" value="KUDOS website sales enquiry">
+          <label><span>Full name</span><input name="name" autocomplete="name" required maxlength="100" pattern=".*\S.*"></label>
+          <label><span>Phone number</span><input type="tel" name="phone" autocomplete="tel" required maxlength="25" pattern="(?:[^0-9]*[0-9]){7,15}[^0-9]*" title="Enter a phone number with 7 to 15 digits"></label>
+          <label><span>Email address</span><input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+          <label><span>City (optional)</span><input name="city" autocomplete="address-level2" maxlength="100"></label>
+          <label><span>How can we help?</span><textarea name="message" rows="4" required maxlength="2000" placeholder="Include product names and quantities if known."></textarea></label>
+          <button type="submit" class="button button--dark">Send enquiry</button>
+        </form>
       </div>
     </section>
   </main>
@@ -150,25 +156,10 @@
       <div class="footer-brand"><img src="assets/images/logo.png" alt="Kudos Buildpro"><p>Designed to Inspire. Engineered to Last.</p></div>
       <div><h2>Shop</h2><a href="products.html">Products</a><a href="catalog.html">Full catalog</a></div>
       <div><h2>Company</h2><a href="#story">About us</a><a href="#account">Account</a><a href="#contact">Contact</a></div>
-      <div><h2>Visit</h2><address>804-806 Basement, Lifestyle Terrace Apartment, Nagarabhavi, Bangalore – 560072</address></div>
+      <div><h2>Email</h2><a href="mailto:kudosworldwide@gmail.com">kudosworldwide@gmail.com</a></div>
     </div>
     <div class="wrap footer-base"><p>© 2026 Kudos Buildpro</p><a href="#top">Back to top ↑</a></div>
   </footer>
-  <script>
-    const menuToggle = document.querySelector(".menu-toggle");
-    const mobileMenu = document.querySelector("#mobile-menu");
-    menuToggle.addEventListener("click", () => {
-      const open = menuToggle.getAttribute("aria-expanded") === "true";
-      menuToggle.setAttribute("aria-expanded", String(!open));
-      mobileMenu.hidden = open;
-      document.body.classList.toggle("menu-open", !open);
-    });
-    mobileMenu.addEventListener("click", (event) => {
-      if (!event.target.closest("a")) return;
-      menuToggle.setAttribute("aria-expanded", "false");
-      mobileMenu.hidden = true;
-      document.body.classList.remove("menu-open");
-    });
-  </script>
+
 </body>
 </html>

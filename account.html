@@ -9,23 +9,32 @@
   <link rel="stylesheet" href="account.css">
   <link rel="stylesheet" href="collections.css">
   <script defer src="collections.js"></script>
-<script type="module" src="navigation-auth.js"></script></head>
+  <script type="module" src="navigation-auth.js"></script>
+  <link rel="stylesheet" href="trade.css">
+  <script type="module" src="trade.js"></script>
+</head>
 <body>
-  <header class="site-nav is-solid compact-nav">
+  <header class="site-nav is-solid">
     <div class="wrap nav-row">
       <a class="brand" href="index.html"><img src="assets/images/logo.png" alt="Kudos Buildpro"></a>
-      <nav class="account-top-links" aria-label="Main navigation">
-        <a href="index.html">Home</a><a href="products.html">Shop</a><a href="catalog.html">Full catalog</a><a href="account.html" aria-current="page">Account</a>
+      <nav class="nav-links" id="main-nav" aria-label="Main navigation">
+        <a href="index.html#top">Home</a>
+        <a href="index.html#story">About Us</a>
+        <a href="products.html">Product Shopping</a>
+        <a href="index.html#reviews">Reviews</a>
+        <a href="account.html" aria-current="page">Accounts</a>
+        <a href="index.html#contact">Contact</a>
       </nav>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
     </div>
   </header>
-  <main class="wrap account-page">
+  <main class="account-page">
     <p class="kicker">Kudos Buildpro</p>
     <h1>My account</h1>
-    <p class="account-intro">Sign in or create your Kudos Buildpro account.</p>
+    <p class="account-intro" hidden>Sign in or create your Kudos Buildpro account.</p>
     <p id="auth-status" class="account-note" role="status" aria-live="polite"></p>
 
-    <div class="account-forms" id="auth-forms">
+    <div class="account-forms" id="auth-forms" hidden>
       <section class="account-panel">
         <p class="kicker">Welcome back</p>
         <h2>Sign in</h2>
@@ -47,6 +56,14 @@
         <p class="kicker">New customer</p>
         <h2>Create account</h2>
         <form id="signup-form" class="account-fields">
+          <div class="trade-fields">
+            <label>Customer type
+              <select class="business-type"><option value="">End user</option></select>
+            </label>
+            <label hidden>Business name
+              <input class="company" maxlength="160" autocomplete="organization">
+            </label>
+          </div>
           <label>Full name
             <input id="signup-name" type="text" placeholder="Your name" autocomplete="name" required>
           </label>
@@ -69,11 +86,10 @@
 
     <div class="account-layout">
       <nav class="account-sidebar" aria-label="Account sections">
+        <a href="admin.html" id="admin-link" hidden>Sales admin</a>
         <a href="#profile">Customer profile</a>
         <a href="#orders">My orders</a>
         <a href="products.html">Continue shopping</a>
-        <button class="account-signout" type="button" disabled aria-describedby="signout-note">Sign out</button>
-        <p class="account-signout-note" id="signout-note">Available when sign-in is connected.</p>
         <button id="signout-btn" class="button" type="button" hidden>Sign out</button>
       </nav>
       <div class="account-content">
@@ -87,6 +103,21 @@
           </dl>
           <p id="profile-note" class="account-note">Your details will appear here when account sign-in is connected.</p>
         </section>
+        <section class="account-panel" id="trade" hidden>
+          <h2>Business pricing</h2>
+          <p id="trade-status" role="status"></p>
+          <form id="apply-trade" class="account-fields" hidden>
+            <div class="trade-fields">
+            <label>Customer type
+              <select class="business-type"><option value="">End user</option></select>
+            </label>
+            <label hidden>Business name
+              <input class="company" maxlength="160" autocomplete="organization">
+            </label>
+          </div>
+            <button class="button button--dark">Request approval</button>
+          </form>
+        </section>
         <section class="account-panel" id="orders" aria-labelledby="orders-heading">
           <p class="kicker">Your purchases</p>
           <h2 id="orders-heading">My orders</h2>
@@ -95,6 +126,7 @@
             <p>Your orders will appear here once your account is connected.</p>
             <a class="button button--dark" href="products.html">Browse products</a>
           </div>
+          <div id="orders-list" class="account-order-list" aria-live="polite"></div>
         </section>
       </div>
     </div>

@@ -3,6 +3,7 @@ import { supabase } from './supabase-client.js'
 
 const statusEl = document.getElementById('auth-status')
 const authFormsEl = document.getElementById('auth-forms')
+const authIntroEl = document.querySelector('.account-intro')
 const signInForm = document.getElementById('signin-form')
 const signUpForm = document.getElementById('signup-form')
 const signOutBtn = document.getElementById('signout-btn')
@@ -41,7 +42,8 @@ const profileEmailEl = document.getElementById('profile-email')
 const profilePhoneEl = document.getElementById('profile-phone')
 const profileNoteEl = document.getElementById('profile-note')
 
-const ordersContainerEl = document.querySelector('#orders .orders-empty') || document.getElementById('orders-list')
+const ordersEmptyEl = document.querySelector('#orders .orders-empty')
+const ordersContainerEl = document.getElementById('orders-list') || ordersEmptyEl
 const formatMoney = (value) => '₹' + Number(value || 0).toLocaleString('en-IN')
 
 function setStatus(message, isError = false) {
@@ -50,11 +52,19 @@ function setStatus(message, isError = false) {
   statusEl.style.color = isError ? '#991b1b' : ''
 }
 
+function escapeOrderText(value) {
+  const node = document.createElement('span')
+  node.textContent = value ?? ''
+  return node.innerHTML
+}
+
 function renderOrders(orders, user) {
   if (!ordersContainerEl) return
 
   if (!user) {
-    ordersContainerEl.innerHTML = `
+    if (ordersEmptyEl) ordersEmptyEl.hidden = false
+    if (ordersContainerEl !== ordersEmptyEl) ordersContainerEl.replaceChildren()
+    else ordersContainerEl.innerHTML = `
       <h3>Order history is unavailable</h3>
       <p>Your orders will appear here once your account is connected.</p>
       <a class="button button--dark" href="products.html">Browse products</a>
@@ -62,6 +72,7 @@ function renderOrders(orders, user) {
     return
   }
 
+  if (ordersEmptyEl) ordersEmptyEl.hidden = true
   if (!orders.length) {
     ordersContainerEl.innerHTML = `
       <h3>No orders yet</h3>
@@ -74,7 +85,7 @@ function renderOrders(orders, user) {
   ordersContainerEl.innerHTML = orders.map((order) => {
     const items = Array.isArray(order.items) ? order.items : []
     const lines = items.map((item) =>
-      `<li>${item.name || item.code} (${item.size || ''}, ${item.color || ''}) × ${item.qty || 1} — ${formatMoney((item.price || 0) * (item.qty || 1))}</li>`
+      `<li>${escapeOrderText(item.name || item.code)} (${escapeOrderText(item.size || '')}, ${escapeOrderText(item.color || '')}) × ${escapeOrderText(item.qty || 1)} — ${formatMoney((item.price || 0) * (item.qty || 1))}</li>`
     ).join('')
 
     const dateText = order.created_at
@@ -88,7 +99,8 @@ function renderOrders(orders, user) {
           <span>${formatMoney(order.total)}</span>
         </div>
         ${dateText ? `<small>${dateText}</small>` : ''}
-        ${order.delivery_address ? `<p><small>Delivery: ${order.delivery_address}</small></p>` : ''}
+        ${order.delivery_address ? `<p><small>Delivery: ${escapeOrderText(order.delivery_address)}</small></p>` : ''}
+        ${order.pricing?.rate ? `<p>Subtotal ${formatMoney(order.pricing.subtotal)} · ${Number(order.pricing.rate)}% off</p>` : ""}
         <ul>${lines}</ul>
       </article>
     `
@@ -101,22 +113,11 @@ async function loadOrders(user) {
     return
   }
 
-  let query = supabase
+  const { data, error } = await supabase
     .from('Orders')
-    .select('id, customer_email, delivery_address, items, total, created_at')
+    .select('id, delivery_address, items, total, pricing, created_at')
+    .eq('user_id', user.id)
     .order('created_at', { ascending: false })
-
-  if (user.email) {
-    query = query.or(`user_id.eq.${user.id},customer_email.ilike.${user.email}`)
-  } else {
-    query = query.eq('user_id', user.id)
-  }
-
-const { data, error } = await supabase
-  .from('Orders')
-  .select('id, customer_email, delivery_address, items, total, created_at')
-  .eq('user_id', user.id)
-  .order('created_at', { ascending: false })
   
   if (error) {
     if (ordersContainerEl) {
@@ -135,6 +136,7 @@ async function renderSession(session) {
   const user = session?.user ?? null
 
   if (authFormsEl) authFormsEl.hidden = Boolean(user)
+  if (authIntroEl) authIntroEl.hidden = Boolean(user)
   if (signOutBtn) signOutBtn.hidden = !user
 
   if (profileNameEl) {
@@ -149,7 +151,7 @@ async function renderSession(session) {
   if (profileNoteEl) {
     profileNoteEl.textContent = user
       ? 'Signed in with Supabase.'
-      : 'Your details will appear here when account sign-in is connected.'
+      : 'Sign in to view your profile.'
   }
 
   await loadOrders(user)
@@ -199,7 +201,11 @@ signUpForm?.addEventListener('submit', async (event) => {
     email,
     password,
     options: {
-      data: { full_name: fullName, phone },
+      data: {
+        full_name: fullName, phone,
+        business_type: signUpForm.querySelector('.business-type').value,
+        company: signUpForm.querySelector('.company').value.trim(),
+      },
       emailRedirectTo: `${window.location.origin}/account.html${requestedDestination ? '?returnTo=' + encodeURIComponent(requestedDestination) : ''}`,
     },
   })
@@ -236,6 +242,7 @@ signUpForm?.addEventListener('submit', async (event) => {
   }
   setStatus('')
   signUpForm.reset()
+  signUpForm.querySelector(".business-type").dispatchEvent(new Event("change"))
 })
 
 signInForm?.addEventListener('submit', async (event) => {
@@ -272,7 +279,7 @@ signOutBtn?.addEventListener('click', async () => {
 })
 
 const { data: { session } } = await supabase.auth.getSession()
-await renderSession(session)
+void renderSession(session)
 if (session && requestedDestination) continueAfterAuth()
 
 supabase.auth.onAuthStateChange((_event, nextSession) => {

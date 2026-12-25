@@ -1,0 +1,42 @@
+.sales { padding-bottom: 80px; }
+.sales [hidden] { display: none; }
+.sales section { scroll-margin-top: 16px; }
+.sales nav a { text-underline-offset: 5px; }
+.sales button:hover { background: var(--terracotta-deep); color: white; }
+.sales input:focus, .sales select:focus { outline: 2px solid var(--terracotta-deep); }
+.sales .filter-row { padding-bottom: 18px; }
+
+.sales header, .sales nav, .filter-row, .sales form, .sales article {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 14px;
+}
+.sales header { justify-content: space-between; margin-bottom: 36px; }
+.sales header img { width: min(48vw, 210px); aspect-ratio: 3.45; object-fit: cover; }
+.sales h1, .sales h2 { font-family: var(--font-display); font-weight: 400; line-height: 1.15; }
+.sales h1 { font-size: clamp(36px,5vw,68px); }
+.sales h2 { font-size: clamp(26px,3vw,38px); margin-bottom: 12px; }
+.sales nav { gap: 24px; margin: 24px 0; font-weight: 600; }
+.sales section { background: white; border-radius: 22px; padding: clamp(18px,3vw,40px); margin-top: 24px; }
+.sales section > p { max-width: 76ch; margin-bottom: 22px; }
+.sales form, .sales article { padding-block: 16px; border-top: 1px solid var(--rule); }
+.sales form { align-items: end; }
+.sales strong, .sales article div, .sales input[type=search] { flex: 1 1 220px; overflow-wrap: anywhere; }
+.sales strong { align-self: center; }
+.sales label { display: grid; gap: 6px; font-size: 14px; }
+.sales input, .sales select, .trade-fields input, .trade-fields select {
+  border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; min-height: 44px;
+  min-width: 0; max-width: 100%; background: var(--plaster); color: var(--ink); font: inherit;
+}
+.sales input[type=number] { width: 180px; }
+.sales button { padding: 10px 20px; min-height: 44px; background: var(--pine); color: white; border: 0; border-radius: 30px; }
+.sales .secondary { background: var(--plaster); color: var(--ink); }
+.sales small, #feedback { color: var(--terracotta-deep); font-weight: 600; }
+#feedback { position: sticky; top: 0; z-index: 2; background: var(--plaster); padding: 12px 0; }
+#feedback:empty { display: none; }
+.trade-fields { display: grid; gap: 14px; }
+.trade-fields label { display: grid; gap: 6px; }
+#trade-status { margin: 12px 0; overflow-wrap: anywhere; }
+@media(max-width: 620px) {
+  .sales strong, .sales article div, .sales article select { flex-basis: 100%; }
+  .sales form label { flex: 1 1 120px; min-width: 0; }
+  .sales input[type=number] { width: 100%; }
+}
