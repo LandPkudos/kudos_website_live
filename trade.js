@@ -4,8 +4,10 @@ const link = document.querySelector('#admin-link')
 const panel = document.querySelector('#trade')
 const status = document.querySelector('#trade-status')
 const application = document.querySelector('#apply-trade')
+const reapply = document.querySelector('#reapply')
 const selects = document.querySelectorAll('.business-type')
 let version = 0
+let currentId
 
 for (const select of selects) {
   const company = select.closest('form').querySelector('.company')
@@ -16,8 +18,26 @@ for (const select of selects) {
   }
 }
 
+function clearBusinessFields() {
+  for (const select of selects) {
+    select.value = ''
+    select.onchange()
+  }
+}
+
+reapply.onclick = () => {
+  clearBusinessFields()
+  reapply.hidden = true
+  application.hidden = false
+  application.querySelector('select').focus()
+}
+
 async function loadProfile(user) {
   const request = ++version
+  currentId = user?.id
+  clearBusinessFields()
+  reapply.hidden = true
+  application.querySelector('button').disabled = false
   link.hidden = true
   panel.hidden = !user
   application.hidden = true
@@ -29,37 +49,57 @@ async function loadProfile(user) {
     return
   }
   for (const select of selects) {
-    const previous = select.value
     select.replaceChildren(new Option(select.closest('#signup-form') ? 'End user' : 'Select a business type',''))
     for (const name of data.categories) select.add(new Option(name,name))
-    select.value = previous
+    select.value = ''
+    select.onchange()
   }
   if (!user) return
   link.hidden = !data.admin
   const business = data.business
-  application.hidden = Boolean(business && business.status !== 'declined')
+  application.hidden = Boolean(business)
+  reapply.hidden = business?.status !== 'declined'
   if (!business) status.textContent = 'You have retail pricing. Apply below for a business discount.'
   else if (business.status === 'approved') status.textContent = business.company + ' · ' + business.category + ' · ' + business.rate + '% fixed discount on all products.'
   else if (business.status === 'pending') status.textContent = business.company + ' · ' + business.category + ' · Awaiting approval. Retail pricing applies until approved.'
-  else status.textContent = 'Your business request was declined. You can update your details and reapply.'
+  else status.textContent = 'Your business request was declined. You can apply again with new details.'
 }
 
 application.onsubmit = async event => {
   event.preventDefault()
+  if (application.hidden || !currentId) return
+  const request = version
+  const company = application.querySelector('.company').value.trim()
+  const category = application.querySelector('select').value
+  if (!company || !category) {
+    status.textContent = 'Select a business type and enter your business name.'
+    return
+  }
   const button = application.querySelector('button')
   button.disabled = true
+  const {data} = await supabase.auth.getSession()
+  if (request !== version) return
+  if (data.session?.user.id !== currentId) return loadProfile(data.session?.user)
   const {error} = await supabase.rpc('apply_business',{
-    company_name: application.querySelector('.company').value.trim(),
-    business_type: application.querySelector('select').value
+    company_name: company,
+    business_type: category
   })
+  if (request !== version) return
   button.disabled = false
   if (error) status.textContent = error.message
-  else {
-    const {data} = await supabase.auth.getSession()
-    await loadProfile(data.session?.user)
-  }
+  else await loadProfile(data.session.user)
 }
 
 supabase.auth.onAuthStateChange((event,session) => {
-  if (event !== 'TOKEN_REFRESHED') setTimeout(() => loadProfile(session?.user),0)
+  if (event === 'INITIAL_SESSION' || currentId !== session?.user.id || event === 'SIGNED_OUT') {
+    void loadProfile(session?.user)
+  }
+})
+
+window.addEventListener('pageshow', async event => {
+  if (!event.persisted) return
+  panel.hidden = true
+  clearBusinessFields()
+  const {data} = await supabase.auth.getSession()
+  await loadProfile(data.session?.user)
 })

@@ -11,7 +11,7 @@
   <script defer src="collections.js"></script>
   <script type="module" src="navigation-auth.js"></script>
   <link rel="stylesheet" href="trade.css">
-  <script type="module" src="trade.js"></script>
+  <script type="module" src="trade.js?v=account-scope"></script>
 </head>
 <body>
   <header class="site-nav is-solid">
@@ -58,10 +58,10 @@
         <form id="signup-form" class="account-fields">
           <div class="trade-fields">
             <label>Customer type
-              <select class="business-type"><option value="">End user</option></select>
+              <select class="business-type" autocomplete="off"><option value="">End user</option></select>
             </label>
             <label hidden>Business name
-              <input class="company" maxlength="160" autocomplete="organization">
+              <input class="company" maxlength="160" autocomplete="off">
             </label>
           </div>
           <label>Full name
@@ -106,13 +106,14 @@
         <section class="account-panel" id="trade" hidden>
           <h2>Business pricing</h2>
           <p id="trade-status" role="status"></p>
-          <form id="apply-trade" class="account-fields" hidden>
+          <button id="reapply" type="button" class="button button--dark" hidden>Apply again</button>
+          <form id="apply-trade" class="account-fields" autocomplete="off" hidden>
             <div class="trade-fields">
             <label>Customer type
-              <select class="business-type"><option value="">End user</option></select>
+              <select class="business-type" required autocomplete="off"><option value="">Select a business type</option></select>
             </label>
             <label hidden>Business name
-              <input class="company" maxlength="160" autocomplete="organization">
+              <input class="company" maxlength="160" autocomplete="off">
             </label>
           </div>
             <button class="button button--dark">Request approval</button>
