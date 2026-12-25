@@ -185,17 +185,6 @@ signUpForm?.addEventListener('submit', async (event) => {
     return
   }
 
-  let savedRegistrations = []
-  try {
-    savedRegistrations = JSON.parse(localStorage.getItem('kudos-account-registrations') || '[]')
-  } catch {
-    savedRegistrations = []
-  }
-  if (savedRegistrations.some((entry) => entry.email === email || entry.phone === normalizedPhone)) {
-    showAccountPopup('Account already exists', 'An account has already been created with this email address or phone number. Please sign in instead.')
-    return
-  }
-
   setStatus('Creating account...')
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -225,13 +214,6 @@ signUpForm?.addEventListener('submit', async (event) => {
     setStatus('')
     showAccountPopup('Account already exists', 'An account has already been created with this email address. Please sign in instead.')
     return
-  }
-
-  savedRegistrations.push({ email, phone: normalizedPhone })
-  try {
-    localStorage.setItem('kudos-account-registrations', JSON.stringify(savedRegistrations))
-  } catch {
-    // Account creation can continue when browser storage is unavailable.
   }
 
   if (data.session) {
