@@ -2,6 +2,7 @@ import { supabase } from './supabase-client.js'
 
 const protectedPages = new Map([
   ['products.html', 'shop'],
+  ['dealer-shop.html', 'dealer'],
   ['catalog.html', 'catalog'],
 ])
 
@@ -28,6 +29,7 @@ document.addEventListener('click', async (event) => {
     return
   }
 
+  if (protectedPage.returnTo === 'dealer') return window.location.assign('dealers.html')
   window.location.assign('account.html?returnTo=' + encodeURIComponent(protectedPage.returnTo))
 })
 
@@ -35,6 +37,7 @@ const currentPage = getProtectedPage(new URL(window.location.href))
 if (currentPage) {
   const { data: { session } } = await supabase.auth.getSession()
   if (!session?.user) {
-    window.location.replace('account.html?returnTo=' + encodeURIComponent(currentPage.returnTo))
+    if (currentPage.returnTo === 'dealer') window.location.replace('dealers.html')
+    else window.location.replace('account.html?returnTo=' + encodeURIComponent(currentPage.returnTo))
   }
 }

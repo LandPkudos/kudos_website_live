@@ -73,6 +73,12 @@ async function loadProfile(user) {
     sid.hidden = false
     sid.textContent = 'Dealer ID: ' + business.sid + (business.status === 'approved' ? ' · Use with your account password under Dealers.' : ' · Login opens after approval.')
   }
+  if (business?.status === 'approved') {
+    const enter = document.createElement('a')
+    enter.href = 'dealer-shop.html'
+    enter.textContent = 'Open dealer shop →'
+    sid.append(' ',enter)
+  }
   if (business && !business.has_contact && business.status !== 'declined') {
     status.textContent = 'Complete your dealer contact details. Your existing category and approval status will be kept.'
     application.hidden = false

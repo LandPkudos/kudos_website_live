@@ -22,7 +22,7 @@ function tag(name,text) {
 function orderRow(order) {
   const row = document.createElement('details')
   row.id = 'request-' + order.id
-  const buyer = order.dealer_code ? order.dealer_code + ' · ' + order.dealer_company : order.customer_name
+  const buyer = order.dealer_code ? order.dealer_code + ' · ' + order.dealer_company : (order.pricing?.storefront === 'retail' ? 'Retail · ' : '') + order.customer_name
   const date = new Date(order.created_at).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Kolkata'})
   const header = tag('summary',['#'+order.id, buyer, currency.format(order.total), date+' IST'].join(' · '))
   row.append(header,tag('p',[order.customer_name,order.customer_phone,order.customer_email].filter(Boolean).join(' · ')),

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dealer shop | Kudos Buildpro</title><link rel="icon" href="assets/images/logo.png"><link rel="stylesheet" href="styles.css?v=dealers"><link rel="stylesheet" href="shopping.css"><link rel="stylesheet" href="collections.css?v=filters"><script defer src="collections.js"></script><script type="module" src="navigation-auth.js?v=storefront"></script></head><body data-shop="dealer" data-locked>
+<header class="site-nav is-solid">
+    <div class="wrap nav-row">
+      <a class="brand" href="index.html#top"><img src="assets/images/logo.png" alt="Kudos Buildpro"></a>
+      <nav class="nav-links" id="main-nav" aria-label="Main navigation">
+        <a href="index.html#top">Home</a>
+        <a href="index.html#story">About Us</a>
+        <a href="products.html">Product Shopping</a>
+        <a href="index.html#reviews">Reviews</a>
+        <a href="account.html">Accounts</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="dealers.html" aria-current="page">Dealers</a>
+        <a href="catalog.html#downloads">Downloads</a>
+      </nav>
+      <button class="cart-button" id="cart-open" disabled type="button">Cart <span id="cart-count">0</span></button>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+    </div>
+  </header>
+<main><section class="wrap shop-check" id="shop-check" role="status">
+      <p>Checking your dealer access…</p>
+      <a href="dealers.html">Dealer login</a>
+    </section><section class="hero collection-hero">
+      <div class="wrap about-hero-layout">
+        <div class="hero-copy">
+          <p class="kicker" id="dealer-label">Dealer pricing</p>
+          <h1>Dealer <em>shop.</em></h1>
+          <p class="hero-description" id="dealer-offer"></p>
+          <a class="button button--line" href="#shop">Browse hardware ↓</a>
+          <a class="store-link" href="products.html">Switch to retail prices →</a>
+        </div>
+        <figure class="about-hero-image"><img src="assets/images/handle-1090.jpg" alt="Kudos architectural handle"></figure>
+      </div>
+    </section>
+  </main>
+  <script src="shop-controls.js"></script>
+  <script src="shop-data.js"></script>
+  <script src="shop-cards.js"></script>
+  <script src="shop-groups.js?v=storefront"></script>
+  <script type="module" src="shop-checkout.js"></script>
+</body>
+</html>

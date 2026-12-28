@@ -131,7 +131,7 @@
   }
 
   exportButton.addEventListener('click', () => {
-    const rows = [['Product code','Category','Description','Material','Size','Matching finishes','List price (INR)','Unit price before cart discounts (INR)']];
+    const rows = [['Product code','Category','Description','Material','Size','Matching finishes','List price (INR)',dealerShop ? 'Dealer price (INR)' : 'Retail unit price (INR)']];
     for (const {card,variant,category,type} of cards) {
       if (card.classList.contains('hidden')) continue;
       const colors = [...variant.color.options].filter(o => !o.disabled).map(o => o.value);
@@ -145,7 +145,7 @@
     const csv = rows.map(row => row.map(csvCell).join(',')).join('\r\n');
     const link = document.createElement('a');
     link.href = URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
-    link.download = 'Kudos-product-selection.csv';
+    link.download = dealerShop ? 'Dealer-selection.csv' : 'Kudos-product-selection.csv';
     document.body.append(link);
     link.click();
     link.remove();

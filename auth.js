@@ -100,6 +100,7 @@ function renderOrders(orders, user) {
           <strong>Order #${order.id}</strong>
           <span>${formatMoney(order.total)}</span>
         </div>
+        ${order.pricing?.storefront ? '<small>' + (order.pricing.storefront === 'dealer' ? 'Dealer shop' : 'Product Shopping') + '</small>' : ''}
         ${dateText ? `<small>${dateText}</small>` : ''}
         ${order.delivery_address ? `<p><small>Delivery: ${escapeOrderText(order.delivery_address)}</small></p>` : ''}
         ${order.pricing?.rate ? `<p>Subtotal ${formatMoney(order.pricing.subtotal)} · ${Number(order.pricing.rate)}% off</p>` : ""}

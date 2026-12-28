@@ -50,7 +50,7 @@ form.onsubmit = async event => {
     }
     const result = await supabase.auth.setSession(data)
     if (result.error) throw result.error
-    location.replace('products.html')
+    location.replace('dealer-shop.html')
   } catch {
     note.textContent = 'Sign-in failed. Please try again.'
   } finally {

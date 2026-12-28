@@ -1,7 +1,7 @@
 import { supabase } from './supabase-client.js'
 import { loadDownloads } from './downloads.js'
 
-import { startOrders, stopOrders } from './sales-orders.js'
+import { startOrders, stopOrders } from './sales-orders.js?v=shop'
 
 const find = selector => document.querySelector(selector)
 const feedback = find('#feedback')
