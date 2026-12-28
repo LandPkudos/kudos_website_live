@@ -16,10 +16,11 @@
 .collection-hero .button--line { color: #fff; border-color: var(--oak); }
 .collection-hero .button--line:hover { color: var(--ink); background: var(--oak); }
 .collection-body { padding-top: clamp(28px, 5vw, 70px); }
-.downloads { padding-top: clamp(36px,5vw,72px); }
+.downloads { padding-bottom: 72px; scroll-margin-top: 12px; padding-top: clamp(36px,5vw,72px); }
 .downloads h2 { font: 400 clamp(36px,4vw,56px)/1.1 var(--font-display); }
 .file-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,320px),1fr)); gap: 18px; margin-top: 24px; }
-.file-options a {
+.file-options :is(a,button) {
+  text-align: left; font: inherit; color: inherit; overflow-wrap: anywhere;
   display: grid;
   grid-template-rows: auto 1fr auto;
   gap: 10px;
@@ -29,7 +30,7 @@
   background: white;
   text-decoration: none;
 }
-.file-options a:hover { border-color: var(--terracotta-deep); background: var(--plaster-2); }
+.file-options :is(a,button):hover { border-color: var(--terracotta-deep); background: var(--plaster-2); }
 .file-options strong { font: 400 28px/1.15 var(--font-display); }
 .file-options span { color: var(--muted); font-size: 15px; }
 .file-options b { margin-top: 16px; color: var(--terracotta-deep); font-size: 15px; }

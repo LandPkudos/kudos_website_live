@@ -29,6 +29,27 @@
 .sales input[type=number] { width: 180px; }
 .sales button { padding: 10px 20px; min-height: 44px; background: var(--pine); color: white; border: 0; border-radius: 30px; }
 .sales .secondary { background: var(--plaster); color: var(--ink); }
+.sales nav { flex-wrap: wrap; gap: 12px 22px; }
+.sales #publish-file {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,260px),1fr));
+  align-items: end;
+  gap: 18px;
+}
+#publish-file label { min-width: 0; }
+#publish-file .file-description { grid-column: 1 / -1; }
+#publish-file input[type=file] { width: 100%; }
+#publish-file button { justify-self: start; }
+#downloads .file-help { font-size: 14px; color: var(--muted); }
+#file-status { color: var(--terracotta-deep); font-weight: 600; }
+#file-list article { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+#file-list article div { display: grid; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+#file-list article strong { flex: none; justify-self: start; }
+#file-list article a { text-underline-offset: 4px; }
+#file-list article button:last-child { border: 1px solid var(--rule); }
+@media (max-width: 680px) {
+  #file-list article div { flex-basis: 100%; }
+}
 .sales small, #feedback { color: var(--terracotta-deep); font-weight: 600; }
 #feedback { position: sticky; top: 0; z-index: 2; background: var(--plaster); padding: 12px 0; }
 #feedback:empty { display: none; }

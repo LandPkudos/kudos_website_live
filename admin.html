@@ -3,25 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Sales administration | KUDOS</title>
+  <title>Sales admin | KUDOS</title>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="trade.css">
-  <script type="module" src="admin.js"></script>
+  <link rel="stylesheet" href="trade.css?v=library">
+  <script type="module" src="admin.js?v=library"></script>
 </head>
 <body class="sales">
   <header class="wrap"><a href="index.html"><img src="assets/images/logo.png" alt="KUDOS home"></a><a href="account.html">My account</a></header>
   <main class="wrap">
-    <p class="kicker">Sales administration</p>
-    <h1>Customers &amp; discounts</h1>
+    <p class="kicker">Kudos Buildpro</p>
+    <h1>Sales admin</h1>
     <p id="feedback" role="status">Checking administrator access…</p>
     <div id="controls" hidden>
       <nav aria-label="Administration">
-        <a href="#customers">Business approvals</a>
+        <a href="#customers">Dealer requests</a>
         <a href="#rates">B2B discounts</a>
         <a href="#retail">Retail discounts</a>
+        <a href="#downloads">Downloads</a>
       </nav>
       <section id="customers">
-        <h2>Business approvals</h2>
+        <h2>New dealer requests</h2>
         <p>Pending and declined applicants get retail prices. Choose the verified business type before approving.</p>
         <div class="filter-row">
           <input type="search" placeholder="Search company, phone or email" aria-label="Search customers">
@@ -44,6 +45,26 @@
         <h2>Retail discounts</h2>
         <p>Mixed products count together. The highest qualifying discount applies when either minimum is reached. Leave both fields blank to disable a tier.</p>
         <div id="tiers"></div>
+      </section>
+      <section id="downloads">
+        <h2>Downloads</h2>
+        <p>Publish files for signed-in customers. Price lists here are for reference. Shop prices and discounts are managed separately.</p>
+        <form id="publish-file">
+          <label>Document type
+            <select name="kind">
+              <option value="catalog">Catalog</option>
+              <option value="price">Price list</option>
+              <option value="details">Other details</option>
+            </select>
+          </label>
+          <label>Display title<input name="title" maxlength="100" required pattern=".*\S.*" placeholder="e.g. Cabinet handles"></label>
+          <label class="file-description">Description (optional)<input name="description" maxlength="220" placeholder="Edition, effective date or product details"></label>
+          <label>Choose file<input type="file" name="document" accept=".pdf,.csv,.xlsx,.docx,.jpg,.jpeg,.png,.txt" required></label>
+          <button>Upload &amp; publish</button>
+        </form>
+        <p class="file-help">PDF, CSV, XLSX, DOCX, JPG, PNG or TXT · Up to 50 MB per file</p>
+        <p id="file-status" role="status"></p>
+        <div id="file-list"></div>
       </section>
     </div>
   </main>

@@ -45,7 +45,7 @@ async function loadProfile(user) {
   const {data,error} = await supabase.rpc('shop_profile')
   if (request !== version) return
   if (error) {
-    status.textContent = 'Business pricing is unavailable. Please try again later.'
+    status.textContent = 'Dealer requests are unavailable. Please try again later.'
     return
   }
   for (const select of selects) {
@@ -59,10 +59,10 @@ async function loadProfile(user) {
   const business = data.business
   application.hidden = Boolean(business)
   reapply.hidden = business?.status !== 'declined'
-  if (!business) status.textContent = 'You have retail pricing. Apply below for a business discount.'
+  if (!business) status.textContent = 'Enter your business details to request dealer pricing. Retail prices apply until approval.'
   else if (business.status === 'approved') status.textContent = business.company + ' · ' + business.category + ' · ' + business.rate + '% fixed discount on all products.'
   else if (business.status === 'pending') status.textContent = business.company + ' · ' + business.category + ' · Awaiting approval. Retail pricing applies until approved.'
-  else status.textContent = 'Your business request was declined. You can apply again with new details.'
+  else status.textContent = 'Your dealer request was declined. You can apply again with new details.'
 }
 
 application.onsubmit = async event => {

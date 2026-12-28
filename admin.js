@@ -1,4 +1,5 @@
 import { supabase } from './supabase-client.js'
+import { loadDownloads } from './downloads.js'
 
 const find = selector => document.querySelector(selector)
 const feedback = find('#feedback')
@@ -109,6 +110,8 @@ async function save(action = 'read', payload = {}) {
     state = data
     render(action,payload)
     controls.hidden = false
+    if (action === 'read' && location.hash === '#downloads') find('#downloads').scrollIntoView()
+    if (action === 'read') void loadDownloads()
     const pending = state.customers.filter(c => c.status === 'pending').length
     feedback.textContent = (action === 'read' ? '' : 'Saved. ') + pending + ' awaiting approval'
     if (action === 'category' && find('#new-category input').value.trim() === payload.category) find('#new-category').reset()

@@ -26,7 +26,7 @@
     .catalog-top { display:flex; justify-content:space-between; align-items:center; gap:16px; margin: 20px 0; }
     @media print { .site-nav,.catalog-intro .actions,.catalog-page summary { display:none!important } .catalog-page:not([open]) img { display:block!important } }
   </style>
-<link rel="stylesheet" href="collections.css"><script defer src="collections.js"></script><script type="module" src="navigation-auth.js?v=downloads"></script></head>
+<link rel="stylesheet" href="collections.css?v=library"><script defer src="collections.js"></script><script type="module" src="navigation-auth.js?v=downloads"></script></head>
 <body>
   <header class="site-nav is-solid">
     <div class="wrap nav-row">
@@ -35,10 +35,10 @@
         <a href="index.html#top">Home</a>
         <a href="index.html#story">About Us</a>
         <a href="products.html">Product Shopping</a>
-        <a href="#downloads">Downloads</a>
         <a href="index.html#reviews">Reviews</a>
         <a href="account.html">Accounts</a>
         <a href="index.html#contact">Contact</a>
+        <a href="#downloads">Downloads</a>
       </nav>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
     </div>
@@ -51,28 +51,21 @@
           <h1>Full <em>catalog.</em></h1>
           <p class="hero-description">Browse the complete Kudos collection by category, including sizes, finishes and prices.</p>
           <a class="button button--line" href="#catalog-index">Browse categories ↓</a>
+          <a class="button button--line" href="#downloads">Downloads ↓</a>
         </div>
         <figure class="about-hero-image"><img src="assets/images/cabinet-03.jpg" alt="Kudos cabinet hardware"></figure>
       </div>
     </section>
-    <section class="wrap downloads" id="downloads" aria-labelledby="downloads-heading">
-      <p class="kicker">Effective 1 September 2026</p>
-      <h2 id="downloads-heading">Downloads</h2>
-      <div class="file-options">
-        <a href="KUDOS%20Price%20List%20WEF%2001.09.2026.pdf" download>
-          <strong>Product catalog</strong>
-          <span>Product photos, sizes, finishes and list prices</span>
-          <b>Download PDF · 34.0 MB ↓</b>
-        </a>
-        <a href="Kudos-products-by-category.csv" download>
-          <strong>Product price list</strong>
-          <span>Product codes, descriptions, sizes, finishes and list prices for Excel</span>
-          <b>Download CSV · 115 KB ↓</b>
-        </a>
-      </div>
-    </section>
+
     <section class="catalog-pages wrap collection-body" aria-label="Complete price list sheets"><div class="catalog-top"><h2>Browse by category</h2><button class="button button--line" id="toggle-sheets" type="button">Open all sheets</button></div><nav class="catalog-index" id="catalog-index" aria-label="Product categories"></nav><div id="sheets"></div></section>
+    <section class="wrap downloads" id="downloads" aria-labelledby="downloads-heading">
+      <p class="kicker">Customer resources</p>
+      <h2 id="downloads-heading">Downloads</h2>
+      <p id="file-status" role="status">Loading documents…</p>
+      <div class="file-options" id="file-list"></div>
+    </section>
   </main>
+  <script type="module" src="downloads.js"></script>
   <script>
     const categories = [
       ['Artistic Series Handles',3,6],['Teak Wood Series Handles',6,7],['Aluminium Edge Profile Handles',8,9],['Aluminium Long Handles',10,13],['SS Handles',13,16],['Concealed Sliding Handle',16,18],['Wooden Knobs',18,18],['Knobs',19,25],["Kid’s Room Knobs",25,27],['Folding Handles',28,29],['Air Ventilator (Jali)',30,30],['Legs for Sofas Furniture',31,32],['Cabinet Magnets',32,32],['Right Angle Bracket',32,32],['Glass Bracket',33,33],['Clothes Dryer Hanger',33,33],['Glass Self',34,34],['Key Hole Cover',34,34],['Cloth Hook',35,36],['Key Holder',36,36],['Decorative Profile',37,37],['Cabinet Handles / Gola Profile',38,38],['Curtain Pipe',39,39]
