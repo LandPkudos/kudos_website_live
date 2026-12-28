@@ -124,6 +124,33 @@
   }
 
   const result = document.querySelector('#result-count');
+  const exportButton = document.querySelector('#export-products');
+  function csvCell(value) {
+    const safe = String(value).replace(/^(?=\s*[=+@-])/, "'").replaceAll('"','""');
+    return '"' + safe + '"';
+  }
+
+  exportButton.addEventListener('click', () => {
+    const rows = [['Product code','Category','Description','Material','Size','Matching finishes','List price (INR)','Unit price before cart discounts (INR)']];
+    for (const {card,variant,category,type} of cards) {
+      if (card.classList.contains('hidden')) continue;
+      const colors = [...variant.color.options].filter(o => !o.disabled).map(o => o.value);
+      for (const option of variant.size.options) {
+        if (option.disabled) continue;
+        const [label,price] = variant.sizes[option.index];
+        rows.push([card.dataset.code,category,card.querySelector('.shop-desc').textContent,
+          type,label,colors.join(', '),price,unitPrice(price).toFixed(2)]);
+      }
+    }
+    const csv = rows.map(row => row.map(csvCell).join(',')).join('\r\n');
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
+    link.download = 'Kudos-product-selection.csv';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href),30000);
+  });
   const choices = [...filter.querySelectorAll('input')];
   function apply() {
     const selected = filter.querySelector(':checked');
@@ -160,6 +187,7 @@
     }
     result.textContent = count + (count === 1 ? ' product' : ' products');
     empty.hidden = count > 0;
+    exportButton.disabled = count === 0;
     empty.textContent = invalid ? 'Enter a non-negative price range with the minimum at or below the maximum.'
       : 'No products match these filters. Try another size or widen the price range.';
     const active = [query,finish.value,material.value,minPrice.value || maxPrice.value,selected.value !== 'all'].filter(Boolean).length;

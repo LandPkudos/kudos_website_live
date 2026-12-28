@@ -21,7 +21,8 @@ const saveOrder = db.prepare('INSERT INTO orders (id, customer_id, created_at, i
 const saveCustomer = db.prepare(`INSERT INTO customers (name, email, phone, address, updated_at) VALUES (?, ?, ?, ?, ?)
   ON CONFLICT(email) DO UPDATE SET name=excluded.name, phone=excluded.phone, address=excluded.address, updated_at=excluded.updated_at`);
 const findCustomer = db.prepare('SELECT id FROM customers WHERE email = ?');
-const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif', '.pdf': 'application/pdf', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
+const downloads = new Set(["KUDOS Price List WEF 01.09.2026.pdf", "Kudos-products-by-category.csv"]);
+const mime = { '.csv': 'text/csv; charset=utf-8', '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.gif': 'image/gif', '.pdf': 'application/pdf', '.ico': 'image/x-icon', '.woff2': 'font/woff2' };
 
 function reply(res, status, body) {
   res.writeHead(status, { 'Content-Type': 'application/json' });
@@ -71,7 +72,7 @@ if (require.main === module) http.createServer(async (req, res) => {
     const file = path.resolve(__dirname, relative);
     const rootFile = path.dirname(file) === __dirname && ['.html', '.css', '.js'].includes(path.extname(file));
     const assetFile = file.startsWith(path.join(__dirname, 'assets') + path.sep);
-    if ((!rootFile && !assetFile) || !mime[path.extname(file).toLowerCase()] || !fs.existsSync(file) || !fs.statSync(file).isFile()) return reply(res, 404, { error: 'Not found' });
+    if ((!rootFile && !assetFile && !downloads.has(relative)) || !mime[path.extname(file).toLowerCase()] || !fs.existsSync(file) || !fs.statSync(file).isFile()) return reply(res, 404, { error: 'Not found' });
     res.writeHead(200, { 'Content-Type': mime[path.extname(file).toLowerCase()] });
     fs.createReadStream(file).pipe(res);
   } catch (error) { if (!res.headersSent) reply(res, 400, { error: error.message || 'Unable to save order' }); }

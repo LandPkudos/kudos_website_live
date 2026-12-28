@@ -6,7 +6,7 @@
   <meta name="description" content="Complete Kudos price list catalog with products, sizes, finishes and prices from the September 2026 list.">
   <title>Full Product Catalog | Kudos Buildpro</title>
   <link rel="icon" href="assets/images/logo.png">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=downloads">
   <style>
     .catalog-intro { padding: 140px 0 48px; background: var(--paper, #f5f2eb); }
     .catalog-intro h1 { margin: 12px 0; font-size: clamp(42px, 7vw, 76px); font-weight: 400; }
@@ -26,7 +26,7 @@
     .catalog-top { display:flex; justify-content:space-between; align-items:center; gap:16px; margin: 20px 0; }
     @media print { .site-nav,.catalog-intro .actions,.catalog-page summary { display:none!important } .catalog-page:not([open]) img { display:block!important } }
   </style>
-<link rel="stylesheet" href="collections.css"><script defer src="collections.js"></script><script type="module" src="navigation-auth.js"></script></head>
+<link rel="stylesheet" href="collections.css"><script defer src="collections.js"></script><script type="module" src="navigation-auth.js?v=downloads"></script></head>
 <body>
   <header class="site-nav is-solid">
     <div class="wrap nav-row">
@@ -35,6 +35,7 @@
         <a href="index.html#top">Home</a>
         <a href="index.html#story">About Us</a>
         <a href="products.html">Product Shopping</a>
+        <a href="#downloads">Downloads</a>
         <a href="index.html#reviews">Reviews</a>
         <a href="account.html">Accounts</a>
         <a href="index.html#contact">Contact</a>
@@ -52,6 +53,22 @@
           <a class="button button--line" href="#catalog-index">Browse categories ↓</a>
         </div>
         <figure class="about-hero-image"><img src="assets/images/cabinet-03.jpg" alt="Kudos cabinet hardware"></figure>
+      </div>
+    </section>
+    <section class="wrap downloads" id="downloads" aria-labelledby="downloads-heading">
+      <p class="kicker">Effective 1 September 2026</p>
+      <h2 id="downloads-heading">Downloads</h2>
+      <div class="file-options">
+        <a href="KUDOS%20Price%20List%20WEF%2001.09.2026.pdf" download>
+          <strong>Product catalog</strong>
+          <span>Product photos, sizes, finishes and list prices</span>
+          <b>Download PDF · 34.0 MB ↓</b>
+        </a>
+        <a href="Kudos-products-by-category.csv" download>
+          <strong>Product price list</strong>
+          <span>Product codes, descriptions, sizes, finishes and list prices for Excel</span>
+          <b>Download CSV · 115 KB ↓</b>
+        </a>
       </div>
     </section>
     <section class="catalog-pages wrap collection-body" aria-label="Complete price list sheets"><div class="catalog-top"><h2>Browse by category</h2><button class="button button--line" id="toggle-sheets" type="button">Open all sheets</button></div><nav class="catalog-index" id="catalog-index" aria-label="Product categories"></nav><div id="sheets"></div></section>

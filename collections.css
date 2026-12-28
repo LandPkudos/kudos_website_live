@@ -16,6 +16,29 @@
 .collection-hero .button--line { color: #fff; border-color: var(--oak); }
 .collection-hero .button--line:hover { color: var(--ink); background: var(--oak); }
 .collection-body { padding-top: clamp(28px, 5vw, 70px); }
+.downloads { padding-top: clamp(36px,5vw,72px); }
+.downloads h2 { font: 400 clamp(36px,4vw,56px)/1.1 var(--font-display); }
+.file-options { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,320px),1fr)); gap: 18px; margin-top: 24px; }
+.file-options a {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: 10px;
+  padding: clamp(20px,3vw,36px);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  background: white;
+  text-decoration: none;
+}
+.file-options a:hover { border-color: var(--terracotta-deep); background: var(--plaster-2); }
+.file-options strong { font: 400 28px/1.15 var(--font-display); }
+.file-options span { color: var(--muted); font-size: 15px; }
+.file-options b { margin-top: 16px; color: var(--terracotta-deep); font-size: 15px; }
+.shop-results .shop-tools, .shop-downloads { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.shop-downloads { font-size: 14px; }
+.shop-downloads button { border: 1px solid var(--rule); background: white; border-radius: 28px; padding: 11px 16px; min-height: 44px; color: var(--ink); }
+.shop-downloads button:hover { background: var(--oak); }
+.shop-downloads button:disabled { opacity: .5; cursor: default; }
+@media print { .downloads { display: none; } }
 .shop-layout {
   display: grid;
   grid-template-columns: clamp(230px, 22vw, 290px) minmax(0, 1fr);

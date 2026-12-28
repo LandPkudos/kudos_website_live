@@ -8,6 +8,7 @@ const protectedPages = new Map([
 function getProtectedPage(url) {
   if (url.origin !== window.location.origin) return null
   const page = url.pathname.split('/').pop()
+  if (page === 'catalog.html' && url.hash === '#downloads') return { page, returnTo: 'downloads' }
   const returnTo = protectedPages.get(page)
   return returnTo ? { page, returnTo } : null
 }

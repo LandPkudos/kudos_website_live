@@ -13,7 +13,7 @@ const accountMessageTitle = document.getElementById('account-message-title')
 const accountMessageText = document.getElementById('account-message-text')
 const accountMessageClose = document.getElementById('account-message-close')
 const returnDestination = new URLSearchParams(window.location.search).get('returnTo')
-const validReturnDestinations = new Set(['checkout', 'shop', 'catalog'])
+const validReturnDestinations = new Set(['checkout', 'shop', 'catalog', 'downloads'])
 const requestedDestination = validReturnDestinations.has(returnDestination) ? returnDestination : ''
 
 function continueAfterAuth() {
@@ -22,6 +22,8 @@ function continueAfterAuth() {
     window.location.replace('products.html?checkout=1')
   } else if (requestedDestination === 'shop') {
     window.location.replace('products.html')
+  } else if (requestedDestination === 'downloads') {
+    window.location.replace('catalog.html#downloads')
   } else if (requestedDestination === 'catalog') {
     window.location.replace('catalog.html')
   }
