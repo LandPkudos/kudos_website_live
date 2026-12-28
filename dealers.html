@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dealers | KUDOS</title>
+  <link rel="stylesheet" href="styles.css?v=dealers">
+  <link rel="stylesheet" href="account.css">
+  <link rel="stylesheet" href="dealer.css">
+  <script defer src="collections.js"></script>
+  <script type="module" src="dealer-login.js"></script>
+</head>
+<body>
+  <header class="site-nav is-solid">
+    <div class="wrap nav-row">
+      <a class="brand" href="index.html"><img src="assets/images/logo.png" alt="Kudos Buildpro"></a>
+      <nav class="nav-links" id="main-nav" aria-label="Main navigation">
+        <a href="index.html#top">Home</a>
+        <a href="index.html#story">About Us</a>
+        <a href="products.html">Product Shopping</a>
+        <a href="index.html#reviews">Reviews</a>
+        <a href="account.html">Accounts</a>
+        <a href="index.html#contact">Contact</a>
+        <a href="dealers.html" aria-current="page">Dealers</a>
+        <a href="catalog.html#downloads">Downloads</a>
+      </nav>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
+    </div>
+  </header>
+  <main class="wrap dealer-page">
+    <div>
+      <p class="kicker">Dealer accounts</p>
+      <h1>Dealer sign in</h1>
+      <p>Use your approved dealer ID and your existing account password to place orders at your dealer rate.</p>
+      <p><a href="account.html#trade">Request dealer access or find your SID →</a></p>
+    </div>
+    <section class="account-panel">
+      <h2 id="dealer-title">Your credentials</h2>
+      <p role="status" id="dealer-note">Checking your account…</p>
+      <form id="dealer-login" class="account-fields" hidden>
+        <label>Dealer ID<input name="sid" required maxlength="23" pattern="[Ss][Ii][Dd]-[0-9]{4,19}" placeholder="SID-0001" autocomplete="username"></label>
+        <label>Password<input name="password" required type="password" autocomplete="current-password"></label>
+        <button class="button button--dark">Sign in &amp; shop</button>
+      </form>
+      <a class="button button--dark" href="products.html" id="dealer-shop" hidden>Shop at dealer prices</a>
+      <a href="account.html" id="dealer-account">My account</a>
+      <button type="button" id="dealer-switch" hidden>Sign out and switch accounts</button>
+    </section>
+  </main>
+</body>
+</html>

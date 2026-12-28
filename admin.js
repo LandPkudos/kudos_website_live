@@ -1,6 +1,8 @@
 import { supabase } from './supabase-client.js'
 import { loadDownloads } from './downloads.js'
 
+import { startOrders, stopOrders } from './sales-orders.js'
+
 const find = selector => document.querySelector(selector)
 const feedback = find('#feedback')
 const controls = find('#controls')
@@ -47,15 +49,28 @@ function settingsRow(action, title, values, fields) {
 function showCustomers() {
   const list = find('#applications')
   list.replaceChildren()
-  const search = find('#customers input').value.trim().toLowerCase()
-  const status = find('#customers select').value.toLowerCase()
+  const search = find('#customers .filter-row input').value.trim().toLowerCase()
+  const status = find('#customers .filter-row select').value.toLowerCase()
   for (const user of state.customers) {
     if (status && user.status !== status) continue
-    if (![user.company,user.email,user.name,user.phone].join(' ').toLowerCase().includes(search)) continue
+    if (![user.sid,user.company,user.email,user.name,user.phone,user.address,user.pin].join(' ').toLowerCase().includes(search)) continue
     const row = element('article')
     const details = element('div')
     details.append(element('strong',user.company),element('p',[user.name,user.email,user.phone].filter(Boolean).join(' · ')),
       element('small',user.status.toUpperCase() + ' · ' + user.category))
+    const code = element('p',user.sid || 'No SID assigned')
+    code.dataset.sid = user.sid || ''
+    const contact = element('details')
+    contact.append(element('summary','Registration details'),
+      element('p','Dealer: ' + (user.name || 'Unavailable')),
+      element('p','Company: ' + user.company),
+      element('address',[user.address,user.pin].filter(Boolean).join(' · ') || 'Contact details incomplete'))
+    if (user.phone) {
+      const call = element('a','Call '+user.phone)
+      call.href = 'tel:'+user.phone.replace(/[^0-9+]/g,'')
+      contact.append(call)
+    }
+    details.append(code,contact)
     const select = element('select')
     select.setAttribute('aria-label','Business type for ' + user.company)
     for (const c of state.categories) {
@@ -66,6 +81,10 @@ function showCustomers() {
     const decline = element('button',user.status === 'approved' ? 'Revoke' : 'Decline')
     decline.className = 'secondary'
     const review = (status, category) => save('review',{id:user.id,updated_at:user.updated_at,category,status})
+    if (user.status !== 'approved' && !user.pin) {
+      approve.disabled = true
+      approve.textContent = 'Contact details required'
+    }
     approve.onclick = () => review('approved',select.value)
     decline.onclick = () => review('declined',user.category)
     row.append(details,select,approve)
@@ -97,6 +116,11 @@ function render(action, payload) {
     const name = row.querySelector('strong').textContent
     if (drafts.has(name)) row.querySelector('input').value = drafts.get(name)
   }
+  const category = find('#register-dealer select')
+  const previous = category.value
+  category.replaceChildren(new Option('Choose a category',''))
+  for (const type of state.categories) category.add(new Option(type.name,type.name))
+  category.value = previous
   showCustomers()
 }
 
@@ -111,19 +135,55 @@ async function save(action = 'read', payload = {}) {
     render(action,payload)
     controls.hidden = false
     if (action === 'read' && location.hash === '#downloads') find('#downloads').scrollIntoView()
-    if (action === 'read') void loadDownloads()
+    if (action === 'read') {
+      void loadDownloads()
+      startOrders()
+      if (['#sales-orders','#customers'].includes(location.hash)) find(location.hash).scrollIntoView()
+    }
     const pending = state.customers.filter(c => c.status === 'pending').length
     feedback.textContent = (action === 'read' ? '' : 'Saved. ') + pending + ' awaiting approval'
     if (action === 'category' && find('#new-category input').value.trim() === payload.category) find('#new-category').reset()
   } catch (error) {
     feedback.textContent = error.message
     if (action === 'read' || error.code === 'PGRST202' || error.message.includes('Administrator')) {
+      stopOrders()
       controls.hidden = true
       feedback.textContent = 'Sign in with an approved admin account. If access is unavailable, check the Supabase setup.'
     }
     feedback.scrollIntoView({block:'center'})
   } finally {
     controls.inert = false
+  }
+}
+
+const registration = find('#register-dealer')
+const registrationStatus = find('#registration-message')
+registration.querySelector('select').onchange = event => {
+  registration.querySelector('.company').parentElement.hidden = !event.target.value
+}
+
+registration.onsubmit = async event => {
+  event.preventDefault()
+  const read = selector => registration.querySelector(selector).value.trim()
+  const submit = registration.querySelector('button')
+  submit.disabled = true
+  registrationStatus.textContent = 'Saving dealer registration…'
+  try {
+    const {data,error} = await supabase.rpc('request_dealer',{details:{
+      account_email:read('[name=email]'),company:read('.company'),dealer:read('.dealer-name'),
+      phone:read('.dealer-phone'),category:read('select'),address:read('.dealer-address'),pin:read('.dealer-pin')
+    }})
+    if (error) throw error
+    registrationStatus.textContent = 'Saved. Dealer ID: '+data
+    registration.reset()
+    registration.querySelector('select').onchange({target:registration.querySelector('select')})
+    find('#customers .filter-row input').value = data
+    find('#customers .filter-row select').value = ''
+    await save()
+  } catch (error) {
+    registrationStatus.textContent = error.message
+  } finally {
+    submit.disabled = false
   }
 }
 
@@ -138,11 +198,12 @@ find('#new-category').onsubmit = event => {
   }
   save('category',values)
 }
-find('#customers input').oninput = showCustomers
-find('#customers select').onchange = showCustomers
+find('#customers .filter-row input').oninput = showCustomers
+find('#customers .filter-row select').onchange = showCustomers
 find('#refresh').onclick = () => save()
 supabase.auth.onAuthStateChange((event) => {
   if (event === 'SIGNED_OUT') {
+    stopOrders()
     controls.hidden = true
     location.replace('account.html')
   }

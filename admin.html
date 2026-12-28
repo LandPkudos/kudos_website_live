@@ -6,7 +6,9 @@
   <title>Sales admin | KUDOS</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="trade.css?v=library">
-  <script type="module" src="admin.js?v=library"></script>
+  <script type="module" src="admin.js?v=dealers"></script>
+  <link rel="stylesheet" href="dealer.css">
+  <script defer src="dealer-address.js"></script>
 </head>
 <body class="sales">
   <header class="wrap"><a href="index.html"><img src="assets/images/logo.png" alt="KUDOS home"></a><a href="account.html">My account</a></header>
@@ -16,20 +18,52 @@
     <p id="feedback" role="status">Checking administrator access…</p>
     <div id="controls" hidden>
       <nav aria-label="Administration">
-        <a href="#customers">Dealer requests</a>
+        <a href="#customers">Dealer registrations</a>
+        <a href="#sales-orders">Orders</a>
         <a href="#rates">B2B discounts</a>
         <a href="#retail">Retail discounts</a>
         <a href="#downloads">Downloads</a>
       </nav>
       <section id="customers">
-        <h2>New dealer requests</h2>
+        <h2>Dealer registrations</h2>
         <p>Pending and declined applicants get retail prices. Choose the verified business type before approving.</p>
+        <details class="register-dealer">
+          <summary>Register an existing customer</summary>
+          <p>Use the customer's verified account email. An SID is assigned when you save. Review the new request below to enable dealer pricing.</p>
+          <form id="register-dealer" autocomplete="off">
+            <label>Registered email<input type="email" required name="email" autocomplete="off"></label>
+            <div class="trade-fields">
+            <label>Customer type
+              <select class="business-type" required autocomplete="off"><option value="">Select a business type</option></select>
+            </label>
+            <label hidden>Company name
+              <input class="company" required maxlength="160" autocomplete="off">
+            </label>
+            <label>Dealer name<input class="dealer-name" maxlength="120" required autocomplete="off"></label>
+            <label>Phone number<input class="dealer-phone" type="tel" inputmode="tel" required pattern="[+0-9 \-]{10,24}" maxlength="24" autocomplete="off"></label>
+            <div class="dealer-location">
+              <label>Business address<textarea class="dealer-address" maxlength="500" rows="3" required autocomplete="off"></textarea></label>
+              <label>PIN code<input class="dealer-pin" required autocomplete="off" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="6 digits"></label>
+            </div>
+          </div>
+            <button>Save registration</button>
+          </form>
+          <p id="registration-message" role="status"></p>
+        </details>
         <div class="filter-row">
-          <input type="search" placeholder="Search company, phone or email" aria-label="Search customers">
+          <input type="search" placeholder="Search SID, company, phone or email" aria-label="Search customers">
           <select aria-label="Application status"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Declined</option></select>
           <button type="button" id="refresh">Refresh</button>
         </div>
         <div id="applications"></div>
+      </section>
+      <section id="sales-orders">
+        <h2>Orders</h2>
+        <p>Newest first. New orders appear here while Sales admin is open.</p>
+        <button type="button" id="check-orders" class="secondary">Refresh orders</button>
+        <p role="status" id="orders-note"></p>
+        <div id="order-list"></div>
+        <button type="button" id="older-orders" hidden>Load older orders</button>
       </section>
       <section id="rates">
         <h2>B2B discounts</h2>
@@ -68,5 +102,10 @@
       </section>
     </div>
   </main>
+  <aside hidden id="order-popup" role="status" aria-live="polite">
+    <strong id="order-alert"></strong><br>
+    <button type="button" id="go-order">View order</button>
+    <button type="button" id="dismiss-order">Dismiss</button>
+  </aside>
 </body>
 </html>

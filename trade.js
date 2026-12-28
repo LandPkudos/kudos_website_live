@@ -8,10 +8,16 @@ const reapply = document.querySelector('#reapply')
 const selects = document.querySelectorAll('.business-type')
 let version = 0
 let currentId
-
+const sid = document.querySelector('#dealer-id')
 for (const select of selects) {
   const company = select.closest('form').querySelector('.company')
   select.onchange = () => {
+    const block = select.closest('form').querySelector('.dealer-location')
+    block.hidden = !select.value
+    for (const field of block.querySelectorAll('input,textarea')) {
+      field.required = Boolean(select.value)
+      if (!select.value) field.value = ''
+    }
     company.parentElement.hidden = !select.value
     company.required = Boolean(select.value)
     if (!select.value) company.value = ''
@@ -19,6 +25,9 @@ for (const select of selects) {
 }
 
 function clearBusinessFields() {
+  application.reset()
+  sid.hidden = true
+  sid.textContent = ''
   for (const select of selects) {
     select.value = ''
     select.onchange()
@@ -28,6 +37,7 @@ function clearBusinessFields() {
 reapply.onclick = () => {
   clearBusinessFields()
   reapply.hidden = true
+  document.querySelector('#dealer-hint').hidden = false
   application.hidden = false
   application.querySelector('select').focus()
 }
@@ -57,6 +67,27 @@ async function loadProfile(user) {
   if (!user) return
   link.hidden = !data.admin
   const business = data.business
+  document.querySelector('#dealer-heading').textContent = business?.status === 'approved' ? 'Dealer account' : 'New dealer request'
+  document.querySelector('#dealer-hint').hidden = Boolean(business && business.has_contact && business.status !== 'declined')
+  if (business?.sid && business.status !== 'declined') {
+    sid.hidden = false
+    sid.textContent = 'Dealer ID: ' + business.sid + (business.status === 'approved' ? ' · Use with your account password under Dealers.' : ' · Login opens after approval.')
+  }
+  if (business && !business.has_contact && business.status !== 'declined') {
+    status.textContent = 'Complete your dealer contact details. Your existing category and approval status will be kept.'
+    application.hidden = false
+    const type = application.querySelector('select')
+    type.value = business.category
+    type.onchange()
+    type.disabled = true
+    application.querySelector('.company').value = business.company
+    application.querySelector('.dealer-name').value = business.contact_name || user.user_metadata?.full_name || ''
+    application.querySelector('.dealer-phone').value = business.contact_phone || user.user_metadata?.phone || ''
+    application.querySelector('button').textContent = 'Save dealer details'
+    return
+  }
+  application.querySelector('select').disabled = false
+  application.querySelector('button').textContent = 'Submit dealer request'
   application.hidden = Boolean(business)
   reapply.hidden = business?.status !== 'declined'
   if (!business) status.textContent = 'Enter your business details to request dealer pricing. Retail prices apply until approval.'
@@ -80,9 +111,14 @@ application.onsubmit = async event => {
   const {data} = await supabase.auth.getSession()
   if (request !== version) return
   if (data.session?.user.id !== currentId) return loadProfile(data.session?.user)
-  const {error} = await supabase.rpc('apply_business',{
-    company_name: company,
-    business_type: category
+  const {error} = await supabase.rpc('request_dealer',{
+    details: {
+      company,category,
+      dealer: application.querySelector('.dealer-name').value.trim(),
+      phone: application.querySelector('.dealer-phone').value.trim(),
+      address: application.querySelector('.dealer-address').value.trim(),
+      pin: application.querySelector('.dealer-pin').value.trim()
+    }
   })
   if (request !== version) return
   button.disabled = false

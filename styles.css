@@ -64,9 +64,9 @@ ul { padding: 0; list-style: none; }
 .brand img, .footer-brand img { display: block; width: 100%; aspect-ratio: 3.45; object-fit: cover; }
 .site-nav.on-hero:not(.is-solid) .brand img { filter: brightness(0) invert(1); }
 .nav-links { display: flex; align-items: center; gap: clamp(14px, 2vw, 32px); white-space: nowrap; }
-@media (min-width: 961px) and (max-width: 1190px) {
-  .site-nav .nav-links { gap: 12px; }
-  .site-nav .brand { width: 205px; }
+@media (min-width: 961px) and (max-width: 1290px) {
+  .site-nav .nav-links { gap: 10px; }
+  .site-nav .brand { width: clamp(165px,18vw,210px); }
 }
 .nav-links a { padding: 8px 0; font-size: 13px; font-weight: 560; text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .22s var(--ease); }
 .nav-links a:hover { background-size: 100% 1px; }

@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>My Account | Kudos Buildpro</title>
   <link rel="icon" href="assets/images/logo.png">
-  <link rel="stylesheet" href="styles.css?v=downloads">
+  <link rel="stylesheet" href="styles.css?v=dealers">
   <link rel="stylesheet" href="account.css">
   <link rel="stylesheet" href="collections.css">
   <script defer src="collections.js"></script>
   <script type="module" src="navigation-auth.js?v=downloads"></script>
   <link rel="stylesheet" href="trade.css">
-  <script type="module" src="trade.js?v=dealer-request"></script>
+  <link rel="stylesheet" href="dealer.css">
+  <script type="module" src="trade.js?v=registration"></script>
+  <script defer src="dealer-address.js"></script>
 </head>
 <body>
   <header class="site-nav is-solid">
@@ -24,6 +26,7 @@
         <a href="index.html#reviews">Reviews</a>
         <a href="account.html" aria-current="page">Accounts</a>
         <a href="index.html#contact">Contact</a>
+        <a href="dealers.html">Dealers</a>
         <a href="catalog.html#downloads">Downloads</a>
       </nav>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">Menu</button>
@@ -56,23 +59,28 @@
       <section class="account-panel">
         <p class="kicker">New customer</p>
         <h2>Create account</h2>
+        <p class="account-note">For dealer registration, select your business type and include your PIN code in the address or enter it separately.</p>
         <form id="signup-form" class="account-fields">
           <div class="trade-fields">
             <label>Customer type
               <select class="business-type" autocomplete="off"><option value="">End user</option></select>
             </label>
-            <label hidden>Business name
+            <label hidden>Company name
               <input class="company" maxlength="160" autocomplete="off">
             </label>
+            <div class="dealer-location" hidden>
+              <label>Business address<textarea class="dealer-address" autocomplete="off" maxlength="500" rows="3"></textarea></label>
+              <label>PIN code<input class="dealer-pin" autocomplete="off" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="6 digits"></label>
+            </div>
           </div>
-          <label>Full name
-            <input id="signup-name" type="text" placeholder="Your name" autocomplete="name" required>
+          <label>Full name / dealer name
+            <input id="signup-name" maxlength="120" type="text" placeholder="Your name" autocomplete="name" required>
           </label>
           <label>Email address
             <input id="signup-email" type="email" placeholder="you@example.com" autocomplete="email" required>
           </label>
           <label>Phone number
-            <input id="signup-phone" type="tel" placeholder="+91 98765 43210" autocomplete="tel" inputmode="tel" pattern="[0-9+() -]{10,20}" required>
+            <input id="signup-phone" maxlength="20" type="tel" placeholder="+91 98765 43210" autocomplete="tel" inputmode="tel" pattern="[0-9+\(\) \-]{10,20}" required>
           </label>
           <label>Password
   <span class="password-field">
@@ -89,6 +97,7 @@
       <nav class="account-sidebar" aria-label="Account sections">
         <a href="admin.html" id="admin-link" hidden>Sales admin</a>
         <a href="#profile">Customer profile</a>
+        <a href="#trade">Dealer details</a>
         <a href="#orders">My orders</a>
         <a href="products.html">Continue shopping</a>
         <a href="catalog.html#downloads">Downloads</a>
@@ -106,7 +115,9 @@
           <p id="profile-note" class="account-note">Your details will appear here when account sign-in is connected.</p>
         </section>
         <section class="account-panel" id="trade" hidden>
-          <h2>New dealer request</h2>
+          <h2 id="dealer-heading">New dealer request</h2>
+          <p id="dealer-hint">Enter your business address including the six-digit PIN code, or enter the PIN separately. We’ll contact you to verify your details.</p>
+          <p id="dealer-id" hidden></p>
           <p id="trade-status" role="status"></p>
           <button id="reapply" type="button" class="button button--dark" hidden>Apply again</button>
           <form id="apply-trade" class="account-fields" autocomplete="off" hidden>
@@ -114,9 +125,15 @@
             <label>Customer type
               <select class="business-type" required autocomplete="off"><option value="">Select a business type</option></select>
             </label>
-            <label hidden>Business name
+            <label hidden>Company name
               <input class="company" maxlength="160" autocomplete="off">
             </label>
+            <label>Dealer name<input class="dealer-name" maxlength="120" required autocomplete="off"></label>
+            <label>Phone number<input class="dealer-phone" type="tel" inputmode="tel" required pattern="[+0-9 \-]{10,24}" maxlength="24" autocomplete="off"></label>
+            <div class="dealer-location">
+              <label>Business address<textarea class="dealer-address" maxlength="500" rows="3" required autocomplete="off"></textarea></label>
+              <label>PIN code<input class="dealer-pin" required autocomplete="off" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="6 digits"></label>
+            </div>
           </div>
             <button class="button button--dark">Submit dealer request</button>
           </form>
@@ -143,6 +160,6 @@
       <button class="button button--dark" id="account-message-close" type="button">Continue</button>
     </div>
   </dialog>
-  <script type="module" src="./auth.js?v=downloads"></script>
+  <script type="module" src="./auth.js?v=registration"></script>
 </body>
 </html>

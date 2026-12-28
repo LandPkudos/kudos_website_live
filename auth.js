@@ -196,6 +196,8 @@ signUpForm?.addEventListener('submit', async (event) => {
         full_name: fullName, phone,
         business_type: signUpForm.querySelector('.business-type').value,
         company: signUpForm.querySelector('.company').value.trim(),
+        dealer_address: signUpForm.querySelector('.dealer-address').value.trim(),
+        dealer_pin: signUpForm.querySelector('.dealer-pin').value.trim(),
       },
       emailRedirectTo: new URL('account.html' + (requestedDestination ? '?returnTo=' + encodeURIComponent(requestedDestination) : ''), window.location.href).href,
     },
