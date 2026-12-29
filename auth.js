@@ -1,3 +1,4 @@
+import {myContact,discountText} from './customer-details.js'
 import { supabase } from './supabase-client.js'
 
 
@@ -39,10 +40,6 @@ function showAccountPopup(title, message) {
 
 accountMessageClose?.addEventListener('click', () => accountMessageDialog?.close())
 
-const profileNameEl = document.getElementById('profile-name')
-const profileEmailEl = document.getElementById('profile-email')
-const profilePhoneEl = document.getElementById('profile-phone')
-const profileNoteEl = document.getElementById('profile-note')
 
 const ordersEmptyEl = document.querySelector('#orders .orders-empty')
 const ordersContainerEl = document.getElementById('orders-list') || ordersEmptyEl
@@ -103,14 +100,16 @@ function renderOrders(orders, user) {
         ${order.pricing?.storefront ? '<small>' + (order.pricing.storefront === 'dealer' ? 'Dealer shop' : 'Product Shopping') + '</small>' : ''}
         ${dateText ? `<small>${dateText}</small>` : ''}
         ${order.delivery_address ? `<p><small>Delivery: ${escapeOrderText(order.delivery_address)}</small></p>` : ''}
-        ${order.pricing?.rate ? `<p>Subtotal ${formatMoney(order.pricing.subtotal)} · ${Number(order.pricing.rate)}% off</p>` : ""}
+        <p>${escapeOrderText(discountText(order.pricing,order.total))}</p>
         <ul>${lines}</ul>
       </article>
     `
   }).join('')
 }
 
+let historyVersion = 0
 async function loadOrders(user) {
+  const request = ++historyVersion
   if (!user) {
     renderOrders([], null)
     return
@@ -122,11 +121,12 @@ async function loadOrders(user) {
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
 
+  if (request!==historyVersion) return
   if (error) {
     if (ordersContainerEl) {
       ordersContainerEl.innerHTML = `
         <h3>Could not load orders</h3>
-        <p>${error.message}</p>
+        <p>${escapeOrderText(error.message)}</p>
       `
     }
     return
@@ -142,22 +142,7 @@ async function renderSession(session) {
   if (authIntroEl) authIntroEl.hidden = Boolean(user)
   if (signOutBtn) signOutBtn.hidden = !user
 
-  if (profileNameEl) {
-    profileNameEl.textContent = user?.user_metadata?.full_name || 'Unavailable'
-  }
-  if (profileEmailEl) {
-    profileEmailEl.textContent = user?.email || 'Unavailable'
-  }
-  if (profilePhoneEl) {
-    profilePhoneEl.textContent = user?.phone || user?.user_metadata?.phone || 'Unavailable'
-  }
-  if (profileNoteEl) {
-    profileNoteEl.textContent = user
-      ? 'Signed in with Supabase.'
-      : 'Sign in to view your profile.'
-  }
-
-  await loadOrders(user)
+  await Promise.all([myContact(user),loadOrders(user)])
 }
 
 document.querySelectorAll('.password-toggle').forEach((btn) => {

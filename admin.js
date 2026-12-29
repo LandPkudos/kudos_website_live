@@ -1,10 +1,12 @@
+import {setupCustomers} from './customer-details.js'
 import { setupRegistration, sendRegistration, registrationView } from './dealer-form.js'
 import { supabase } from './supabase-client.js'
 import { loadDownloads } from './downloads.js'
 
-import { startOrders, stopOrders } from './sales-orders.js?v=shop'
+import { startOrders, stopOrders } from './sales-orders.js?v=profile'
 
 const find = selector => document.querySelector(selector)
+const people = setupCustomers(()=>save('read'))
 const feedback = find('#feedback')
 const controls = find('#controls')
 let state
@@ -62,6 +64,11 @@ function showCustomers() {
     const code = element('p',user.sid || 'No SID assigned')
     code.dataset.sid = user.sid || ''
     details.append(code,registrationView(user.id))
+    const edit = element('button','Profile & orders')
+    edit.className = 'secondary'
+    edit.onclick = () => people.open(user.id)
+    edit.type = "button"
+    details.append(edit)
     const select = element('select')
     select.setAttribute('aria-label','Discount category for ' + user.company)
     for (const c of state.categories) {
@@ -121,11 +128,12 @@ async function save(action = 'read', payload = {}) {
     state = data
     render(action,payload)
     controls.hidden = false
+    people.refresh()
     if (action === 'read' && location.hash === '#downloads') find('#downloads').scrollIntoView()
     if (action === 'read') {
       void loadDownloads()
       startOrders()
-      if (['#sales-orders','#customers'].includes(location.hash)) find(location.hash).scrollIntoView()
+      if (['#sales-orders','#customers','#people'].includes(location.hash)) find(location.hash).scrollIntoView()
     }
     const pending = state.customers.filter(c => c.status === 'pending').length
     feedback.textContent = (action === 'read' ? '' : 'Saved. ') + pending + ' awaiting approval'
@@ -134,6 +142,7 @@ async function save(action = 'read', payload = {}) {
     feedback.textContent = error.message
     if (action === 'read' || error.code === 'PGRST202' || error.message.includes('Administrator')) {
       stopOrders()
+    people.clear()
       controls.hidden = true
       feedback.textContent = 'Sign in with an approved admin account. If access is unavailable, check the Supabase setup.'
     }
@@ -182,6 +191,7 @@ find('#refresh').onclick = () => save()
 supabase.auth.onAuthStateChange((event) => {
   if (event === 'SIGNED_OUT') {
     stopOrders()
+    people.clear()
     registration.reset()
     find('#applications').replaceChildren()
     state = null

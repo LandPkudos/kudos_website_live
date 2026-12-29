@@ -1,3 +1,4 @@
+import {discountText} from './customer-details.js'
 import { supabase } from './supabase-client.js'
 
 const list = document.querySelector('#order-list')
@@ -33,8 +34,7 @@ function orderRow(order) {
     lines.append(tag('li',label + ' × ' + item.qty + ' at ' + currency.format(item.price)))
   }
   row.append(lines)
-  if (order.pricing) row.append(tag('p','Subtotal ' + currency.format(order.pricing.subtotal) +
-    ' · Discount ' + order.pricing.rate + '% · Total ' + currency.format(order.total)))
+  row.append(tag('p',discountText(order.pricing,order.total)))
   return row
 }
 

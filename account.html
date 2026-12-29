@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="dealer.css?v=complete-form">
   <script type="module" src="trade.js?v=complete-form"></script>
 
+  <link rel="stylesheet" href="customer-details.css">
 </head>
 <body>
   <header class="site-nav is-solid">
@@ -98,12 +99,7 @@
         <section class="account-panel" id="profile" aria-labelledby="profile-heading">
           <p class="kicker">Your details</p>
           <h2 id="profile-heading">Customer profile</h2>
-          <dl class="profile-details">
-            <div><dt>Name</dt><dd id="profile-name">Unavailable</dd></div>
-            <div><dt>Email</dt><dd id="profile-email">Unavailable</dd></div>
-            <div><dt>Phone</dt><dd id="profile-phone">Unavailable</dd></div>
-          </dl>
-          <p id="profile-note" class="account-note">Your details will appear here when account sign-in is connected.</p>
+          <div id="my-contact" aria-live="polite"></div>
         </section>
         <section class="account-panel" id="trade" hidden>
           <h2 id="dealer-heading">New dealer request</h2>
@@ -139,6 +135,6 @@
       <button class="button button--dark" id="account-message-close" type="button">Continue</button>
     </div>
   </dialog>
-  <script type="module" src="./auth.js?v=complete-form"></script>
+  <script type="module" src="./auth.js?v=customer"></script>
 </body>
 </html>

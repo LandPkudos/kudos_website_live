@@ -143,13 +143,12 @@ checkout.onclick = async () => {
   }
   reviewed = {lines:orderLines(), price};
   summary.textContent = 'Subtotal ' + money(price.subtotal) + ' · ' + price.rate + '% off · Total ' + money(price.total);
-  if (dealerShop) {
-    const profile = await supabase.rpc('shop_profile');
-    const dealer = profile.data?.business;
-    if (dealer?.status !== 'approved' || session.user.id !== shopper) return leaveDealer();
-    const fields = document.querySelector('#order-form').elements;
-    const defaults = {name:dealer.contact_name,phone:dealer.contact_phone,email:session.user.email,
-      address:[dealer.street,dealer.postal_code].filter(Boolean).join(', ')};
+  const {data:profile} = await supabase.rpc('customer_profile',{customer_id:session.user.id});
+  if (dealerShop && (profile?.status !== 'approved' || session.user.id !== shopper)) return leaveDealer();
+  if (profile && shopper===session.user.id) {
+    const fields = orderForm.elements;
+    const defaults = {name:profile.name,phone:profile.phone,email:session.user.email,
+      address:profile.delivery || (dealerShop ? [profile.street,profile.postal_code].filter(Boolean).join(', ') : '')};
     for (const [key,value] of Object.entries(defaults)) {
       const input = fields.namedItem(key);
       if (input && value && !input.value) input.value = value;

@@ -6,9 +6,10 @@
   <title>Sales admin | KUDOS</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="trade.css?v=library">
-  <script type="module" src="admin.js?v=complete-form"></script>
+  <script type="module" src="admin.js?v=customer"></script>
   <link rel="stylesheet" href="dealer.css?v=complete-form">
 
+  <link rel="stylesheet" href="customer-details.css">
 </head>
 <body class="sales">
   <header class="wrap"><a href="index.html"><img src="assets/images/logo.png" alt="KUDOS home"></a><a href="account.html">My account</a></header>
@@ -18,12 +19,27 @@
     <p id="feedback" role="status">Checking administrator access…</p>
     <div id="controls" hidden>
       <nav aria-label="Administration">
+        <a href="#people">Customers</a>
         <a href="#customers">Dealer registrations</a>
         <a href="#sales-orders">Orders</a>
         <a href="#rates">B2B discounts</a>
         <a href="#retail">Retail discounts</a>
         <a href="#downloads">Downloads</a>
       </nav>
+      <section id="people">
+        <h2>Customers</h2>
+        <p>View orders and discounts, or change a customer's contact and delivery details.</p>
+        <div class="filter-row">
+          <input type="search" id="people-search" aria-label="Search all customers" placeholder="Name, email, phone, company or SID">
+          <button type="button" id="people-refresh" class="secondary">Refresh</button>
+        </div>
+        <p role="status" id="people-status"></p>
+        <div id="people-list"></div>
+        <div class="customer-pages">
+          <button class="secondary" type="button" id="people-back" disabled>Previous</button>
+          <button class="secondary" type="button" id="people-next" disabled>Next</button>
+        </div>
+      </section>
       <section id="customers">
         <h2>Dealer registrations</h2>
         <p>Pending and declined applicants get retail prices. Confirm the dealer type and choose the discount category before approving.</p>
@@ -90,6 +106,23 @@
       </section>
     </div>
   </main>
+  <dialog id="customer-dialog" aria-labelledby="customer-heading">
+    <header>
+      <h2 id="customer-heading">Customer details</h2>
+      <button type="button" class="secondary" id="close-customer">Close</button>
+    </header>
+    <div id="customer-info"></div>
+    <h3>Order history</h3>
+    <p id="purchase-message" role="status"></p>
+    <div id="customer-purchases"></div>
+    <button id="customer-older" type="button" hidden>Load older orders</button>
+    <section id="earlier-history" hidden>
+      <h3>Earlier orders for review</h3>
+      <p>These orders share a verified email with this customer, but their original accounts are unavailable. They are excluded from customer totals and visible only to Sales admin.</p>
+      <div id="earlier-list"></div>
+      <button type="button" id="earlier-next" hidden>Show more matches</button>
+    </section>
+  </dialog>
   <aside hidden id="order-popup" role="status" aria-live="polite">
     <strong id="order-alert"></strong><br>
     <button type="button" id="go-order">View order</button>
