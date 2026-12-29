@@ -23,6 +23,15 @@
 .sales #applications address { white-space: pre-line; font-style: normal; font-size: 14px; margin-top: 6px; }
 .sales #applications summary { cursor: pointer; font-weight: 600; margin-block: 8px; }
 .sales #applications details { max-width: 100%; }
+.sales #applications .dealer-discount {
+  flex-basis: 100%;
+  background: var(--plaster);
+  border: 0;
+  border-radius: 14px;
+  padding: 16px;
+}
+.sales .dealer-discount input { background: white; }
+.sales .dealer-discount .secondary { border: 1px solid var(--rule); }
 .sales #order-popup {
   position: fixed; inset: auto 18px 18px auto; z-index: 400;
   background: var(--pine); color: white; padding: 22px;

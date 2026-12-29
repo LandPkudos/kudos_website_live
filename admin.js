@@ -49,6 +49,32 @@ function settingsRow(action, title, values, fields) {
   return form
 }
 
+function dealerDiscount(user) {
+  const category = state.categories.find(c => c.name === user.category)
+  const custom = user.individual_rate != null
+  const rate = user.individual_rate ?? category.rate
+  const form = element('form')
+  form.className = 'dealer-discount'
+  const summary = element('strong', rate + '% off · ' + (custom ? 'Individual' : 'Category'))
+  const label = field('Individual discount (%)','rate',user.individual_rate,0.01)
+  const input = label.querySelector('input')
+  input.placeholder = 'e.g. 15.5'
+  const apply = value => save('dealer_rate',{id:user.id,updated_at:user.updated_at,rate:value})
+  form.onsubmit = event => {
+    event.preventDefault()
+    apply(input.valueAsNumber)
+  }
+  form.append(summary,label,element('button','Save dealer discount'))
+  if (custom) {
+    const reset = element('button','Use category rate (' + category.rate + '%)')
+    reset.type = 'button'
+    reset.className = 'secondary'
+    reset.onclick = () => apply(null)
+    form.append(reset)
+  }
+  return form
+}
+
 function showCustomers() {
   const list = find('#applications')
   list.replaceChildren()
@@ -87,6 +113,7 @@ function showCustomers() {
     decline.onclick = () => review('declined',user.category)
     row.append(details,select,approve)
     if (user.status !== 'declined') row.append(decline)
+    if (user.status === 'approved') row.append(dealerDiscount(user))
     list.append(row)
   }
   if (!list.children.length) list.append(element('p','No matching business applications.'))
@@ -95,7 +122,7 @@ function showCustomers() {
 function render(action, payload) {
   // Saving one row must not clear unsaved edits in other rows.
   if (action === 'retail') return
-  if (action === 'review') return showCustomers()
+  if (action === 'review' || action === 'dealer_rate') return showCustomers()
   const drafts = new Map()
   if (action === 'category') {
     for (const row of find('#categories').children) {

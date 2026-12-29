@@ -6,8 +6,8 @@
   <title>Sales admin | KUDOS</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="trade.css?v=library">
-  <script type="module" src="admin.js?v=customer"></script>
-  <link rel="stylesheet" href="dealer.css?v=complete-form">
+  <script type="module" src="admin.js?v=individual"></script>
+  <link rel="stylesheet" href="dealer.css?v=individual">
 
   <link rel="stylesheet" href="customer-details.css">
 </head>
@@ -71,7 +71,7 @@
       </section>
       <section id="rates">
         <h2>B2B discounts</h2>
-        <p>Each approved customer gets only their category rate, even on large orders. Saving a rate updates everyone in that category.</p>
+        <p>Category changes apply to dealers who use the category rate. To set a fixed discount for one approved dealer, open <a href="#customers">Dealer registrations</a> and save their individual discount. This replaces the category discount until you select Use category rate.</p>
         <div id="categories"></div>
         <form id="new-category">
           <label>New business type<input name="category" required maxlength="60" placeholder="Business type"></label>
