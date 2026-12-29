@@ -49,33 +49,69 @@ function settingsRow(action, title, values, fields) {
   return form
 }
 
-function dealerDiscount(user) {
+function dealerDiscount(user, record, categorySelect, updateCategory) {
   const category = state.categories.find(c => c.name === user.category)
   const custom = user.individual_rate != null
   const rate = user.individual_rate ?? category.rate
+  const panel = element('div')
+  panel.className = 'dealer-discount'
+  const summary = element('strong', rate + '% off · ' + (custom ? 'Individual' : user.category + ' category') + ' · Locked')
+  const edit = element('button','Edit discount')
+  edit.type = 'button'
+  edit.className = 'secondary'
+  const editor = element('div')
   const form = element('form')
-  form.className = 'dealer-discount'
-  const summary = element('strong', rate + '% off · ' + (custom ? 'Individual' : 'Category'))
-  const label = field('Individual discount (%)','rate',user.individual_rate,0.01)
+  const label = field('Individual discount (%)','rate',rate,0.01)
   const input = label.querySelector('input')
-  input.placeholder = 'e.g. 15.5'
+  const cancel = element('button','Cancel')
+  cancel.type = 'button'
+  cancel.className = 'secondary'
+  function lock() {
+    form.reset()
+    categorySelect.value = user.category
+    editor.hidden = true
+    edit.hidden = false
+    summary.hidden = false
+  }
+  edit.onclick = () => {
+    summary.hidden = true
+    edit.hidden = true
+    editor.hidden = false
+    input.focus()
+    input.select()
+  }
+  cancel.onclick = () => {
+    lock()
+    edit.focus()
+  }
   const apply = value => save('dealer_rate',{id:user.id,updated_at:user.updated_at,rate:value})
   form.onsubmit = event => {
     event.preventDefault()
+    if (editor.hidden) return
     apply(input.valueAsNumber)
   }
-  form.append(summary,label,element('button','Save dealer discount'))
+  form.append(label,element('button','Save & lock'),cancel)
   if (custom) {
     const reset = element('button','Use category rate (' + category.rate + '%)')
     reset.type = 'button'
     reset.className = 'secondary'
-    reset.onclick = () => apply(null)
+    reset.onclick = () => { if (!editor.hidden) apply(null) }
     form.append(reset)
   }
-  return form
+  const categoryRow = element('div')
+  categoryRow.className = 'dealer-category'
+  categoryRow.append(categorySelect,updateCategory)
+  editor.append(form,categoryRow)
+  if (custom) editor.append(element('small','Changing category keeps the individual discount.'))
+  panel.append(summary,edit,editor)
+  lock()
+  record.append(panel)
+  record.addEventListener('toggle',() => {
+    if (!record.open) lock()
+  })
 }
 
-function showCustomers() {
+function showCustomers(reopenId) {
   const list = find('#applications')
   list.replaceChildren()
   const search = find('#customers .filter-row input').value.trim().toLowerCase()
@@ -89,7 +125,8 @@ function showCustomers() {
       element('small',[user.status.toUpperCase(),user.dealer_type,user.category !== user.dealer_type && user.category].filter(Boolean).join(' · ')))
     const code = element('p',user.sid || 'No SID assigned')
     code.dataset.sid = user.sid || ''
-    details.append(code,registrationView(user.id))
+    const record = registrationView(user.id)
+    details.append(code,record)
     const edit = element('button','Profile & orders')
     edit.className = 'secondary'
     edit.onclick = () => people.open(user.id)
@@ -111,9 +148,14 @@ function showCustomers() {
     }
     approve.onclick = () => review('approved',select.value)
     decline.onclick = () => review('declined',user.category)
-    row.append(details,select,approve)
+    row.append(details)
+    if (user.status === 'approved') {
+      dealerDiscount(user,record,select,approve)
+      record.open = user.id === reopenId
+    } else {
+      row.append(select,approve)
+    }
     if (user.status !== 'declined') row.append(decline)
-    if (user.status === 'approved') row.append(dealerDiscount(user))
     list.append(row)
   }
   if (!list.children.length) list.append(element('p','No matching business applications.'))
@@ -122,7 +164,7 @@ function showCustomers() {
 function render(action, payload) {
   // Saving one row must not clear unsaved edits in other rows.
   if (action === 'retail') return
-  if (action === 'review' || action === 'dealer_rate') return showCustomers()
+  if (action === 'review' || action === 'dealer_rate') return showCustomers(payload.id)
   const drafts = new Map()
   if (action === 'category') {
     for (const row of find('#categories').children) {
