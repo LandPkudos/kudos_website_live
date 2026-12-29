@@ -11,9 +11,9 @@
   <script defer src="collections.js"></script>
   <script type="module" src="navigation-auth.js?v=downloads"></script>
   <link rel="stylesheet" href="trade.css">
-  <link rel="stylesheet" href="dealer.css">
-  <script type="module" src="trade.js?v=separate-shops"></script>
-  <script defer src="dealer-address.js"></script>
+  <link rel="stylesheet" href="dealer.css?v=complete-form">
+  <script type="module" src="trade.js?v=complete-form"></script>
+
 </head>
 <body>
   <header class="site-nav is-solid">
@@ -59,20 +59,11 @@
       <section class="account-panel">
         <p class="kicker">New customer</p>
         <h2>Create account</h2>
-        <p class="account-note">For dealer registration, select your business type and include your PIN code in the address or enter it separately.</p>
+        <p class="account-note">For dealer pricing, create your account, verify your email and complete the dealer form after signing in.</p>
         <form id="signup-form" class="account-fields">
-          <div class="trade-fields">
-            <label>Customer type
-              <select class="business-type" autocomplete="off"><option value="">End user</option></select>
-            </label>
-            <label hidden>Company name
-              <input class="company" maxlength="160" autocomplete="off">
-            </label>
-            <div class="dealer-location" hidden>
-              <label>Business address<textarea class="dealer-address" autocomplete="off" maxlength="500" rows="3"></textarea></label>
-              <label>PIN code<input class="dealer-pin" autocomplete="off" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="6 digits"></label>
-            </div>
-          </div>
+          <label>Account type
+            <select id="signup-kind"><option value="">End user</option><option value="dealer">Dealer</option></select>
+          </label>
           <label>Full name / dealer name
             <input id="signup-name" maxlength="120" type="text" placeholder="Your name" autocomplete="name" required>
           </label>
@@ -116,25 +107,13 @@
         </section>
         <section class="account-panel" id="trade" hidden>
           <h2 id="dealer-heading">New dealer request</h2>
-          <p id="dealer-hint">Enter your business address including the six-digit PIN code, or enter the PIN separately. We’ll contact you to verify your details.</p>
+          <p id="dealer-hint">Complete your contact and accounts information so our sales team can review your request.</p>
           <p id="dealer-id" hidden></p>
           <p id="trade-status" role="status"></p>
           <button id="reapply" type="button" class="button button--dark" hidden>Apply again</button>
           <form id="apply-trade" class="account-fields" autocomplete="off" hidden>
-            <div class="trade-fields">
-            <label>Customer type
-              <select class="business-type" required autocomplete="off"><option value="">Select a business type</option></select>
-            </label>
-            <label hidden>Company name
-              <input class="company" maxlength="160" autocomplete="off">
-            </label>
-            <label>Dealer name<input class="dealer-name" maxlength="120" required autocomplete="off"></label>
-            <label>Phone number<input class="dealer-phone" type="tel" inputmode="tel" required pattern="[+0-9 \-]{10,24}" maxlength="24" autocomplete="off"></label>
-            <div class="dealer-location">
-              <label>Business address<textarea class="dealer-address" maxlength="500" rows="3" required autocomplete="off"></textarea></label>
-              <label>PIN code<input class="dealer-pin" required autocomplete="off" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="6 digits"></label>
-            </div>
-          </div>
+            <div class="trade-fields"></div>
+            <p class="registration-progress" role="status"></p>
             <button class="button button--dark">Submit dealer request</button>
           </form>
         </section>
@@ -160,6 +139,6 @@
       <button class="button button--dark" id="account-message-close" type="button">Continue</button>
     </div>
   </dialog>
-  <script type="module" src="./auth.js?v=shops"></script>
+  <script type="module" src="./auth.js?v=complete-form"></script>
 </body>
 </html>

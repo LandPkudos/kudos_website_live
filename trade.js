@@ -1,3 +1,4 @@
+import {setupRegistration,sendRegistration,registrationView} from './dealer-form.js'
 import { supabase } from './supabase-client.js'
 
 const link = document.querySelector('#admin-link')
@@ -5,33 +6,19 @@ const panel = document.querySelector('#trade')
 const status = document.querySelector('#trade-status')
 const application = document.querySelector('#apply-trade')
 const reapply = document.querySelector('#reapply')
-const selects = document.querySelectorAll('.business-type')
+setupRegistration(application)
+const registrationRecord = document.createElement("div")
+application.after(registrationRecord)
 let version = 0
 let currentId
 const sid = document.querySelector('#dealer-id')
-for (const select of selects) {
-  const company = select.closest('form').querySelector('.company')
-  select.onchange = () => {
-    const block = select.closest('form').querySelector('.dealer-location')
-    block.hidden = !select.value
-    for (const field of block.querySelectorAll('input,textarea')) {
-      field.required = Boolean(select.value)
-      if (!select.value) field.value = ''
-    }
-    company.parentElement.hidden = !select.value
-    company.required = Boolean(select.value)
-    if (!select.value) company.value = ''
-  }
-}
-
 function clearBusinessFields() {
   application.reset()
   sid.hidden = true
   sid.textContent = ''
-  for (const select of selects) {
-    select.value = ''
-    select.onchange()
-  }
+  registrationRecord.replaceChildren()
+  application.querySelector('.registration-progress').textContent = ''
+  application.querySelector('button').disabled = false
 }
 
 reapply.onclick = () => {
@@ -58,12 +45,6 @@ async function loadProfile(user) {
     status.textContent = 'Dealer requests are unavailable. Please try again later.'
     return
   }
-  for (const select of selects) {
-    select.replaceChildren(new Option(select.closest('#signup-form') ? 'End user' : 'Select a business type',''))
-    for (const name of data.categories) select.add(new Option(name,name))
-    select.value = ''
-    select.onchange()
-  }
   if (!user) return
   link.hidden = !data.admin
   const business = data.business
@@ -80,23 +61,30 @@ async function loadProfile(user) {
     sid.append(' ',enter)
   }
   if (business && !business.has_contact && business.status !== 'declined') {
-    status.textContent = 'Complete your dealer contact details. Your existing category and approval status will be kept.'
+    status.textContent = 'Complete your registration. Your SID, approval and discount category will stay the same.'
     application.hidden = false
-    const type = application.querySelector('select')
-    type.value = business.category
-    type.onchange()
-    type.disabled = true
-    application.querySelector('.company').value = business.company
-    application.querySelector('.dealer-name').value = business.contact_name || user.user_metadata?.full_name || ''
-    application.querySelector('.dealer-phone').value = business.contact_phone || user.user_metadata?.phone || ''
+    const f = application.elements
+    f.company.value = business.company
+    f.dealer.value = business.contact_name || user.user_metadata?.full_name || ''
+    f.phone.value = business.contact_phone || user.user_metadata?.phone || ''
+    f.address.value = business.street || ''
+    f.pin.value = business.postal_code || ''
     application.querySelector('button').textContent = 'Save dealer details'
     return
   }
-  application.querySelector('select').disabled = false
+  if (business && business.status !== 'declined') registrationRecord.append(registrationView())
   application.querySelector('button').textContent = 'Submit dealer request'
-  application.hidden = Boolean(business)
-  reapply.hidden = business?.status !== 'declined'
-  if (!business) status.textContent = 'Enter your business details to request dealer pricing. Retail prices apply until approval.'
+  const direct = !business && (user.user_metadata?.wants_dealer || location.hash === '#trade')
+  application.hidden = !direct
+  if (!business && user.user_metadata?.wants_dealer) {
+    application.elements.dealer.value = user.user_metadata.full_name || ''
+    application.elements.phone.value = user.user_metadata.phone || ''
+    if (location.hash === '#trade') panel.scrollIntoView({block:'start'})
+  }
+  reapply.hidden = direct || Boolean(business && business.status !== 'declined')
+  reapply.textContent = business ? 'Apply again' : 'Start dealer registration'
+  document.querySelector('#dealer-hint').hidden = application.hidden
+  if (!business) status.textContent = 'Retail pricing applies until your dealer request is approved.'
   else if (business.status === 'approved') status.textContent = business.company + ' · ' + business.category + ' · ' + business.rate + '% fixed discount on all products.'
   else if (business.status === 'pending') status.textContent = business.company + ' · ' + business.category + ' · Awaiting approval. Retail pricing applies until approved.'
   else status.textContent = 'Your dealer request was declined. You can apply again with new details.'
@@ -106,30 +94,21 @@ application.onsubmit = async event => {
   event.preventDefault()
   if (application.hidden || !currentId) return
   const request = version
-  const company = application.querySelector('.company').value.trim()
-  const category = application.querySelector('select').value
-  if (!company || !category) {
-    status.textContent = 'Select a business type and enter your business name.'
-    return
-  }
+  const progress = application.querySelector('.registration-progress')
   const button = application.querySelector('button')
   button.disabled = true
-  const {data} = await supabase.auth.getSession()
-  if (request !== version) return
-  if (data.session?.user.id !== currentId) return loadProfile(data.session?.user)
-  const {error} = await supabase.rpc('request_dealer',{
-    details: {
-      company,category,
-      dealer: application.querySelector('.dealer-name').value.trim(),
-      phone: application.querySelector('.dealer-phone').value.trim(),
-      address: application.querySelector('.dealer-address').value.trim(),
-      pin: application.querySelector('.dealer-pin').value.trim()
-    }
-  })
-  if (request !== version) return
-  button.disabled = false
-  if (error) status.textContent = error.message
-  else await loadProfile(data.session.user)
+  progress.textContent = 'Checking your details…'
+  try {
+    const {data} = await supabase.auth.getSession()
+    if (request !== version) return
+    if (data.session?.user.id !== currentId) return loadProfile(data.session?.user)
+    await sendRegistration(application,currentId,progress)
+    if (request === version) await loadProfile(data.session.user)
+  } catch (error) {
+    if (request === version) progress.textContent = error.message
+  } finally {
+    if (request === version) button.disabled = false
+  }
 }
 
 supabase.auth.onAuthStateChange((event,session) => {

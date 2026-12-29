@@ -63,3 +63,48 @@
 @media (max-width:680px) {
   .sales #register-dealer, #register-dealer .trade-fields, #register-dealer .dealer-location { grid-template-columns: minmax(0,1fr); }
 }
+
+/* Registration is shared by the dealer and Sales admin. */
+#apply-trade .trade-fields, #register-dealer .trade-fields {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 20px;
+  width: 100%;
+  min-width: 0;
+}
+.trade-fields fieldset {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 16px;
+  padding: 20px;
+  margin: 0;
+  min-inline-size: 0;
+  border: 1px solid var(--rule);
+  border-radius: 16px;
+}
+.trade-fields legend { font: 400 24px/1.15 var(--font-display); padding: 0 8px; }
+.trade-fields fieldset label { display: grid; align-content: start; gap: 6px; min-width: 0; font-size: 14px; }
+.trade-fields fieldset .wide { grid-column: 1 / -1; }
+.trade-fields fieldset input, .trade-fields fieldset select, .trade-fields fieldset textarea, #signup-kind {
+  border: 1px solid var(--rule);
+  background: white; border-radius: 10px; width: 100%; padding: 11px; font: inherit;
+  color: var(--ink); min-width: 0; min-height: 44px;
+}
+.trade-fields fieldset textarea { resize: vertical; }
+.trade-fields fieldset .gst-option { display: flex; align-items: center; align-self:end; min-height: 44px; gap: 8px; }
+.trade-fields .gst-option input[type=checkbox] { min-height: 0; height: 18px; width: 18px; accent-color: var(--pine); }
+.trade-fields input:disabled { opacity: .58; background: var(--plaster); }
+.trade-fields small { align-self: center; font-size: 13px; line-height: 1.5; font-weight: 400; }
+.registration-progress:empty { display: none; }
+.registration-progress, #registration-message { grid-column: 1 / -1; font-weight: 600; color: var(--terracotta-deep); }
+#apply-trade button { justify-self: start; }
+.dealer-record { margin-block: 16px; }
+.dealer-record summary { cursor: pointer; font-weight: 600; }
+.dealer-record p { margin: 8px 0; overflow-wrap: anywhere; font-size: 14px; }
+.dealer-record button { width: auto; min-height: 44px; padding: 10px 16px; border: 1px solid var(--rule); color: var(--ink); background: var(--plaster); font-size: 13px; overflow-wrap: anywhere; max-width: 100%; white-space: normal; margin-bottom: 8px; border-radius: 18px; }
+.sales #applications article:has(details[open]) > div { flex-basis: 100%; }
+#trade { scroll-margin-top: 120px; }
+@media(max-width:780px) {
+  .trade-fields fieldset { grid-template-columns:minmax(0,1fr); gap: 14px; padding: 14px; }
+  .trade-fields fieldset input, .trade-fields fieldset textarea, .trade-fields fieldset select { font-size: 16px; }
+}

@@ -121,7 +121,7 @@ async function loadOrders(user) {
     .select('id, delivery_address, items, total, pricing, created_at')
     .eq('user_id', user.id)
     .order('created_at', { ascending: false })
-  
+
   if (error) {
     if (ordersContainerEl) {
       ordersContainerEl.innerHTML = `
@@ -188,6 +188,7 @@ signUpForm?.addEventListener('submit', async (event) => {
     return
   }
 
+  const dealerSignup = signUpForm.querySelector('#signup-kind').value === 'dealer'
   setStatus('Creating account...')
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -195,10 +196,7 @@ signUpForm?.addEventListener('submit', async (event) => {
     options: {
       data: {
         full_name: fullName, phone,
-        business_type: signUpForm.querySelector('.business-type').value,
-        company: signUpForm.querySelector('.company').value.trim(),
-        dealer_address: signUpForm.querySelector('.dealer-address').value.trim(),
-        dealer_pin: signUpForm.querySelector('.dealer-pin').value.trim(),
+        wants_dealer: dealerSignup,
       },
       emailRedirectTo: new URL('account.html' + (requestedDestination ? '?returnTo=' + encodeURIComponent(requestedDestination) : ''), window.location.href).href,
     },
@@ -223,13 +221,13 @@ signUpForm?.addEventListener('submit', async (event) => {
 
   if (data.session) {
     if (requestedDestination) return continueAfterAuth()
-    showAccountPopup('Account created', 'Your account has been created and you are signed in.')
+    showAccountPopup('Account created', dealerSignup ? 'You’re signed in. Complete your dealer registration under Dealer details.' : 'Your account has been created and you are signed in.')
   } else {
-    showAccountPopup('Confirm your email', 'Your account has been created. Check your email inbox, including spam, to confirm before signing in.')
+    showAccountPopup('Confirm your email', dealerSignup ? 'Confirm your email, then sign in and open Dealer details to finish registration.' : 'Check your inbox, including spam, to confirm your account before signing in.')
   }
   setStatus('')
   signUpForm.reset()
-  signUpForm.querySelector(".business-type").dispatchEvent(new Event("change"))
+
 })
 
 signInForm?.addEventListener('submit', async (event) => {

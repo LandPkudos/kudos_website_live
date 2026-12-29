@@ -1,3 +1,4 @@
+import { setupRegistration, sendRegistration, registrationView } from './dealer-form.js'
 import { supabase } from './supabase-client.js'
 import { loadDownloads } from './downloads.js'
 
@@ -53,26 +54,16 @@ function showCustomers() {
   const status = find('#customers .filter-row select').value.toLowerCase()
   for (const user of state.customers) {
     if (status && user.status !== status) continue
-    if (![user.sid,user.company,user.email,user.name,user.phone,user.address,user.pin].join(' ').toLowerCase().includes(search)) continue
+    if (![user.sid,user.company,user.email,user.name,user.phone,user.address,user.pin,user.city,user.state,user.dealer_type].join(' ').toLowerCase().includes(search)) continue
     const row = element('article')
     const details = element('div')
     details.append(element('strong',user.company),element('p',[user.name,user.email,user.phone].filter(Boolean).join(' · ')),
-      element('small',user.status.toUpperCase() + ' · ' + user.category))
+      element('small',[user.status.toUpperCase(),user.dealer_type,user.category !== user.dealer_type && user.category].filter(Boolean).join(' · ')))
     const code = element('p',user.sid || 'No SID assigned')
     code.dataset.sid = user.sid || ''
-    const contact = element('details')
-    contact.append(element('summary','Registration details'),
-      element('p','Dealer: ' + (user.name || 'Unavailable')),
-      element('p','Company: ' + user.company),
-      element('address',[user.address,user.pin].filter(Boolean).join(' · ') || 'Contact details incomplete'))
-    if (user.phone) {
-      const call = element('a','Call '+user.phone)
-      call.href = 'tel:'+user.phone.replace(/[^0-9+]/g,'')
-      contact.append(call)
-    }
-    details.append(code,contact)
+    details.append(code,registrationView(user.id))
     const select = element('select')
-    select.setAttribute('aria-label','Business type for ' + user.company)
+    select.setAttribute('aria-label','Discount category for ' + user.company)
     for (const c of state.categories) {
       select.add(new Option(c.name + (c.rate == null ? ' · Set rate first' : ' · '+c.rate+'%'), c.name))
     }
@@ -81,9 +72,9 @@ function showCustomers() {
     const decline = element('button',user.status === 'approved' ? 'Revoke' : 'Decline')
     decline.className = 'secondary'
     const review = (status, category) => save('review',{id:user.id,updated_at:user.updated_at,category,status})
-    if (user.status !== 'approved' && !user.pin) {
+    if (user.status !== 'approved' && !user.dealer_type) {
       approve.disabled = true
-      approve.textContent = 'Contact details required'
+      approve.textContent = 'Registration incomplete'
     }
     approve.onclick = () => review('approved',select.value)
     decline.onclick = () => review('declined',user.category)
@@ -116,11 +107,7 @@ function render(action, payload) {
     const name = row.querySelector('strong').textContent
     if (drafts.has(name)) row.querySelector('input').value = drafts.get(name)
   }
-  const category = find('#register-dealer select')
-  const previous = category.value
-  category.replaceChildren(new Option('Choose a category',''))
-  for (const type of state.categories) category.add(new Option(type.name,type.name))
-  category.value = previous
+
   showCustomers()
 }
 
@@ -158,25 +145,16 @@ async function save(action = 'read', payload = {}) {
 
 const registration = find('#register-dealer')
 const registrationStatus = find('#registration-message')
-registration.querySelector('select').onchange = event => {
-  registration.querySelector('.company').parentElement.hidden = !event.target.value
-}
+setupRegistration(registration)
 
 registration.onsubmit = async event => {
   event.preventDefault()
-  const read = selector => registration.querySelector(selector).value.trim()
   const submit = registration.querySelector('button')
   submit.disabled = true
   registrationStatus.textContent = 'Saving dealer registration…'
   try {
-    const {data,error} = await supabase.rpc('request_dealer',{details:{
-      account_email:read('[name=email]'),company:read('.company'),dealer:read('.dealer-name'),
-      phone:read('.dealer-phone'),category:read('select'),address:read('.dealer-address'),pin:read('.dealer-pin')
-    }})
-    if (error) throw error
+    const data = await sendRegistration(registration,null,registrationStatus)
     registrationStatus.textContent = 'Saved. Dealer ID: '+data
-    registration.reset()
-    registration.querySelector('select').onchange({target:registration.querySelector('select')})
     find('#customers .filter-row input').value = data
     find('#customers .filter-row select').value = ''
     await save()
@@ -204,7 +182,10 @@ find('#refresh').onclick = () => save()
 supabase.auth.onAuthStateChange((event) => {
   if (event === 'SIGNED_OUT') {
     stopOrders()
-    controls.hidden = true
+    registration.reset()
+    find('#applications').replaceChildren()
+    state = null
+    find('#controls').hidden = true
     location.replace('account.html')
   }
 })

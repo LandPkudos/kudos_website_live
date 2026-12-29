@@ -6,9 +6,9 @@
   <title>Sales admin | KUDOS</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="trade.css?v=library">
-  <script type="module" src="admin.js?v=shops"></script>
-  <link rel="stylesheet" href="dealer.css">
-  <script defer src="dealer-address.js"></script>
+  <script type="module" src="admin.js?v=complete-form"></script>
+  <link rel="stylesheet" href="dealer.css?v=complete-form">
+
 </head>
 <body class="sales">
   <header class="wrap"><a href="index.html"><img src="assets/images/logo.png" alt="KUDOS home"></a><a href="account.html">My account</a></header>
@@ -26,32 +26,20 @@
       </nav>
       <section id="customers">
         <h2>Dealer registrations</h2>
-        <p>Pending and declined applicants get retail prices. Choose the verified business type before approving.</p>
+        <p>Pending and declined applicants get retail prices. Confirm the dealer type and choose the discount category before approving.</p>
         <details class="register-dealer">
           <summary>Register an existing customer</summary>
           <p>Use the customer's verified account email. An SID is assigned when you save. Review the new request below to enable dealer pricing.</p>
           <form id="register-dealer" autocomplete="off">
             <label>Registered email<input type="email" required name="email" autocomplete="off"></label>
-            <div class="trade-fields">
-            <label>Customer type
-              <select class="business-type" required autocomplete="off"><option value="">Select a business type</option></select>
-            </label>
-            <label hidden>Company name
-              <input class="company" required maxlength="160" autocomplete="off">
-            </label>
-            <label>Dealer name<input class="dealer-name" maxlength="120" required autocomplete="off"></label>
-            <label>Phone number<input class="dealer-phone" type="tel" inputmode="tel" required pattern="[+0-9 \-]{10,24}" maxlength="24" autocomplete="off"></label>
-            <div class="dealer-location">
-              <label>Business address<textarea class="dealer-address" maxlength="500" rows="3" required autocomplete="off"></textarea></label>
-              <label>PIN code<input class="dealer-pin" required autocomplete="off" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="6 digits"></label>
-            </div>
-          </div>
+            <div class="trade-fields"></div>
+            <p class="registration-progress" role="status"></p>
             <button>Save registration</button>
           </form>
           <p id="registration-message" role="status"></p>
         </details>
         <div class="filter-row">
-          <input type="search" placeholder="Search SID, company, phone or email" aria-label="Search customers">
+          <input type="search" placeholder="Search SID, company, GSTIN or city" aria-label="Search customers">
           <select aria-label="Application status"><option value="">All statuses</option><option>Pending</option><option>Approved</option><option>Declined</option></select>
           <button type="button" id="refresh">Refresh</button>
         </div>
