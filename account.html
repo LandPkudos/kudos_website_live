@@ -11,8 +11,8 @@
   <script defer src="collections.js"></script>
   <script type="module" src="navigation-auth.js?v=downloads"></script>
   <link rel="stylesheet" href="trade.css">
-  <link rel="stylesheet" href="dealer.css?v=complete-form">
-  <script type="module" src="trade.js?v=email-code"></script>
+  <link rel="stylesheet" href="dealer.css?v=compact-account">
+  <script type="module" src="trade.js?v=compact-account"></script>
 
   <link rel="stylesheet" href="customer-details.css">
 </head>
@@ -101,18 +101,25 @@
           <h2 id="profile-heading">Customer profile</h2>
           <div id="my-contact" aria-live="polite"></div>
         </section>
-        <section class="account-panel" id="trade" hidden>
-          <h2 id="dealer-heading">New dealer request</h2>
+        <details class="account-panel" id="trade" hidden>
+          <summary>
+            <span id="dealer-heading">Dealer account</span>
+            <span id="dealer-action">Add details</span>
+          </summary>
           <p id="dealer-hint">Complete your contact and accounts information so our sales team can review your request.</p>
           <p id="dealer-id" hidden></p>
           <p id="trade-status" role="status"></p>
           <button id="reapply" type="button" class="button button--dark" hidden>Apply again</button>
+          <div id="saved-registration" class="dealer-record" hidden></div>
           <form id="apply-trade" class="account-fields" autocomplete="off" hidden>
             <div class="trade-fields"></div>
             <p class="registration-progress" role="status"></p>
-            <button class="button button--dark">Submit dealer request</button>
+            <div class="dealer-buttons">
+              <button type="submit" class="button button--dark">Submit dealer request</button>
+              <button type="button" id="cancel-dealer" class="button button--line">Cancel</button>
+            </div>
           </form>
-        </section>
+        </details>
         <section class="account-panel" id="orders" aria-labelledby="orders-heading">
           <p class="kicker">Your purchases</p>
           <h2 id="orders-heading">My orders</h2>

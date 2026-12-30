@@ -126,6 +126,31 @@
 .dealer-record button { width: auto; min-height: 44px; padding: 10px 16px; border: 1px solid var(--rule); color: var(--ink); background: var(--plaster); font-size: 13px; overflow-wrap: anywhere; max-width: 100%; white-space: normal; margin-bottom: 8px; border-radius: 18px; }
 .sales #applications article:has(details[open]) > div { flex-basis: 100%; }
 #trade { scroll-margin-top: 120px; }
+#trade:not([open]) { padding-block: 10px; }
+#trade > summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  list-style: none;
+  cursor: pointer;
+}
+#trade > summary::-webkit-details-marker { display: none; }
+#trade > summary::after {
+  content: '';
+  width: 9px;
+  height: 9px;
+  margin-right: 4px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+#trade[open] > summary::after { transform: rotate(225deg); }
+#dealer-heading { flex: 1; font: 400 clamp(22px,3vw,30px)/1.2 var(--font-display); }
+#dealer-action { font-size: 14px; font-weight: 600; }
+#trade[open] > summary { margin-bottom: 16px; }
+#trade .dealer-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+#trade .dealer-buttons button { max-width: 100%; }
 @media(max-width:780px) {
   .trade-fields fieldset { grid-template-columns:minmax(0,1fr); gap: 14px; padding: 14px; }
   .trade-fields fieldset input, .trade-fields fieldset textarea, .trade-fields fieldset select { font-size: 16px; }

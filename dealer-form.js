@@ -58,6 +58,7 @@ export function setupRegistration(form) {
 
 export async function sendRegistration(form, owner, status) {
   const values = new FormData(form)
+  if (form.dataset.version) values.set('dealer_type',form.elements.dealer_type.value)
   const read = key => String(values.get(key) || '').trim()
   const files = values.getAll('proofs').filter(file => file.name)
   const types = {pdf:'application/pdf',png:'image/png',jpeg:'image/jpeg',jpg:'image/jpeg'}
@@ -68,6 +69,7 @@ export async function sendRegistration(form, owner, status) {
       throw Error('Choose PDF, JPG or PNG documents of up to 10 MB each with shorter file names.')
   }
   const details = {}
+  if (form.dataset.version) details.version = form.dataset.version
   for (const key of ['company','dealer_type','dealer','phone','address','pin','city','state','accounts_name','accounts_phone','accounts_email']) {
     details[key] = read(key)
     if (!details[key]) throw Error('Please complete all required contact and business fields.')
@@ -115,6 +117,11 @@ export function registrationView(id = null) {
   summary.textContent = 'Registration details'
   const body = document.createElement('div')
   block.append(summary,body)
+  bindRegistration(block,body,id)
+  return block
+}
+
+export function bindRegistration(block,body,id,onEdit) {
   let generation = 0
   const line = (title,value) => {
     const p = document.createElement('p')
@@ -142,18 +149,19 @@ export function registrationView(id = null) {
     }
     body.append(b)
   }
-  block.ontoggle = async () => {
+  async function load() {
     const request = ++generation
     body.replaceChildren()
-    if (!block.open) return
+    if (!block.open || body.hidden) return
     body.textContent = 'Loading registration…'
     const {data,error}=await supabase.rpc('dealer_registration',{applicant:id})
-    if (generation!==request || !block.isConnected) return
+    if (generation!==request || !block.isConnected || !block.open || body.hidden) return
     if (error || !data) {
       body.textContent = 'Registration unavailable. Close and reopen to try again.'
       return
     }
     body.replaceChildren()
+    if (onEdit) button('Edit details',() => onEdit(data))
     line('Legal name',data.company)
     line('Dealer type',data.dealer_type)
     line('Owner / partner / dealer',data.dealer)
@@ -190,5 +198,6 @@ export function registrationView(id = null) {
       })
     }
   }
-  return block
+  block.ontoggle = load
+  return load
 }
