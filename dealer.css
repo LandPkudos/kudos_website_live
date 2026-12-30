@@ -23,6 +23,12 @@
 .sales #applications address { white-space: pre-line; font-style: normal; font-size: 14px; margin-top: 6px; }
 .sales #applications summary { cursor: pointer; font-weight: 600; margin-block: 8px; }
 .sales #applications details { max-width: 100%; }
+.sales #applications article > div { min-width: 0; }
+.sales #applications header { margin: 0; gap: 10px 24px; }
+.sales #applications header small { font-weight: 600; letter-spacing: .06em; }
+.sales #applications .dealer-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+.sales #applications .dealer-actions button { margin: 0; }
+.sales #applications .dealer-actions select { max-width: 100%; }
 .sales #applications .dealer-discount {
   display: flex;
   flex-wrap: wrap;

@@ -83,7 +83,7 @@ async function refreshPricing() {
     return;
   }
   const approved = data.business?.status === 'approved' && data.business.rate != null;
-  if (dealerShop && !approved) return leaveDealer();
+  if (dealerShop && (!approved || !data.dealer_otp)) return leaveDealer();
   if (dealerShop) {
     const dealer = data.business;
     if (!shopper) loadCart('dealer-cart:' + session.user.id);
@@ -102,7 +102,7 @@ async function refreshPricing() {
       [t.units && t.units+' units',t.amount && money(t.amount)].filter(Boolean).join(' or ') + ' or more').join(' · ');
     if (approved) {
       const switchLink = document.querySelector('.store-link');
-      switchLink.href = 'dealer-shop.html';
+      switchLink.href = data.dealer_otp ? 'dealer-shop.html' : 'dealers.html';
       switchLink.textContent = 'Open dealer shop →';
     }
   }

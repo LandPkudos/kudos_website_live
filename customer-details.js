@@ -250,6 +250,8 @@ export function setupCustomers(refreshSettings) {
         query.value=data.sid
         find('#customers .filter-row select').value=''
         query.dispatchEvent(new Event('input'))
+        const record = find('#applications details')
+        if (record) record.open = true
         find('#customers').scrollIntoView()
       }
       info.append(pricing)

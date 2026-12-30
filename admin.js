@@ -1,4 +1,4 @@
-import {setupCustomers} from './customer-details.js'
+import {setupCustomers} from './customer-details.js?v=registration'
 import { setupRegistration, sendRegistration, registrationView } from './dealer-form.js'
 import { supabase } from './supabase-client.js'
 import { loadDownloads } from './downloads.js'
@@ -118,20 +118,25 @@ function showCustomers(reopenId) {
   const status = find('#customers .filter-row select').value.toLowerCase()
   for (const user of state.customers) {
     if (status && user.status !== status) continue
-    if (![user.sid,user.company,user.email,user.name,user.phone,user.address,user.pin,user.city,user.state,user.dealer_type].join(' ').toLowerCase().includes(search)) continue
+    if (![user.sid,user.previous_sid,user.company,user.email,user.name,user.phone,user.address,user.pin,user.city,user.state,user.dealer_type].join(' ').toLowerCase().includes(search)) continue
     const row = element('article')
     const details = element('div')
-    details.append(element('strong',user.company),element('p',[user.name,user.email,user.phone].filter(Boolean).join(' · ')),
-      element('small',[user.status.toUpperCase(),user.dealer_type,user.category !== user.dealer_type && user.category].filter(Boolean).join(' · ')))
-    const code = element('p',user.sid || 'No SID assigned')
+    const code = element('span',user.sid || 'No SID assigned')
     code.dataset.sid = user.sid || ''
     const record = registrationView(user.id)
-    details.append(code,record)
+    const heading = element('header')
+    heading.append(element('strong',user.company),code,element('small',user.status.toUpperCase()))
+    details.append(heading,record)
+    record.append(element('p',[user.name,user.email,user.phone].filter(Boolean).join(' · ')),
+      element('small',[user.dealer_type,user.category !== user.dealer_type && user.category].filter(Boolean).join(' · ')))
+    if (user.previous_sid) record.append(element('p','Previous SID · '+user.previous_sid))
     const edit = element('button','Profile & orders')
     edit.className = 'secondary'
     edit.onclick = () => people.open(user.id)
     edit.type = "button"
-    details.append(edit)
+    const actions = element('div')
+    actions.className = 'dealer-actions'
+    actions.append(edit)
     const select = element('select')
     select.setAttribute('aria-label','Discount category for ' + user.company)
     for (const c of state.categories) {
@@ -151,11 +156,12 @@ function showCustomers(reopenId) {
     row.append(details)
     if (user.status === 'approved') {
       dealerDiscount(user,record,select,approve)
-      record.open = user.id === reopenId
     } else {
-      row.append(select,approve)
+      actions.append(select,approve)
     }
-    if (user.status !== 'declined') row.append(decline)
+    if (user.status !== 'declined') actions.append(decline)
+    record.append(actions)
+    record.open = user.id === reopenId
     list.append(row)
   }
   if (!list.children.length) list.append(element('p','No matching business applications.'))

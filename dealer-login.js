@@ -6,60 +6,114 @@ const shop = document.querySelector('#dealer-shop')
 const title = document.querySelector('#dealer-title')
 const switchAccount = document.querySelector('#dealer-switch')
 
+const sid = form.elements.sid
+const otp = form.elements.otp
+const submit = form.querySelector('[type=submit]')
+const resend = document.querySelector('#resend-otp')
+const change = document.querySelector('#change-id')
+let signedIn = false
+let retryAt = 0
+let timer
+
+function updateResend() {
+  clearTimeout(timer)
+  const seconds = Math.ceil((retryAt - Date.now()) / 1000)
+  resend.disabled = seconds > 0
+  resend.textContent = seconds > 0 ? 'Resend in ' + seconds + 's' : 'Resend code'
+  if (seconds > 0) timer = setTimeout(updateResend,1000)
+}
+
+function step(verify) {
+  otp.value = ''
+  otp.disabled = !verify
+  otp.parentElement.hidden = !verify
+  sid.readOnly = verify || signedIn
+  resend.hidden = !verify
+  change.hidden = !verify || signedIn
+  title.textContent = verify ? 'Check your email' : 'Your dealer ID'
+  submit.textContent = verify ? 'Verify & shop' : 'Send email OTP'
+  note.textContent = verify ? 'If the ID is approved, a code has been sent to your registered email. Check your spam folder too.' : ''
+  if (verify) otp.focus()
+}
+
 async function showDealer() {
+  form.hidden = shop.hidden = switchAccount.hidden = true
   const {data:{session}} = await supabase.auth.getSession()
-  form.hidden = Boolean(session)
-  switchAccount.hidden = !session
-  shop.hidden = true
+  signedIn = Boolean(session)
+  switchAccount.hidden = !signedIn
   if (!session) {
-    title.textContent = 'Your credentials'
-    note.textContent = ''
+    sid.value = ''
+    form.hidden = false
+    step(false)
     return
   }
   const {data,error} = await supabase.rpc('shop_profile')
   if (error) {
-    note.textContent = 'Could not check your dealer status. Please refresh.'
+    note.textContent = 'Could not check dealer access. Please refresh.'
     return
   }
   const dealer = data.business
   title.textContent = dealer?.company || 'My account'
   if (dealer?.status === 'approved') {
+    if (!data.dealer_otp) {
+      sid.value = dealer.sid
+      form.hidden = false
+      step(false)
+      return
+    }
     note.textContent = dealer.sid + ' · ' + dealer.category + ' · ' + dealer.rate + '% fixed discount'
     shop.hidden = false
   } else if (dealer?.status === 'pending') {
-    note.textContent = dealer.sid + ' · Awaiting approval. You can still shop at retail prices from My account.'
+    note.textContent = dealer.sid + ' · Awaiting approval.'
   } else {
     note.textContent = 'Open My account to submit a new dealer request.'
   }
 }
 
-form.onsubmit = async event => {
-  event.preventDefault()
-  const button = form.querySelector('button')
-  button.disabled = true
-  note.textContent = 'Signing in…'
+async function login(action) {
+  if (form.inert || form.hidden) return
+  form.inert = switchAccount.disabled = true
+  const verify = action === 'verify'
+  note.textContent = verify ? 'Checking your code…' : 'Requesting your code…'
   try {
-    const {data,error} = await supabase.functions.invoke('dealer-login',{
-      body:{sid:form.elements.sid.value.trim().toUpperCase(),password:form.elements.password.value}
-    })
+    const body = {action,sid:sid.value.trim().toUpperCase()}
+    if (verify) body.otp = otp.value.trim()
+    const {data,error} = await supabase.functions.invoke('dealer-login',{body})
     if (error) {
-      note.textContent = error.context?.status === 401
-        ? 'Check your dealer ID and password. Dealer access requires approval.'
-        : 'Unable to sign in. Try again later or sign in with your email under Accounts.'
+      if (error.context?.status === 429) note.textContent = 'Too many requests. Wait a minute and try again.'
+      else if (error.context?.status === 401) note.textContent = 'Check your dealer ID and code. Only approved dealers can sign in.'
+      else note.textContent = 'Could not reach dealer sign-in. Please try again later.'
       return
     }
-    const result = await supabase.auth.setSession(data)
-    if (result.error) throw result.error
+    if (!verify) {
+      retryAt = Date.now() + 60000
+      step(true)
+      updateResend()
+      return
+    }
+    const session = await supabase.auth.setSession(data)
+    if (session.error) throw session.error
     location.replace('dealer-shop.html')
   } catch {
     note.textContent = 'Sign-in failed. Please try again.'
   } finally {
-    form.elements.password.value = ''
-    button.disabled = false
+    form.inert = switchAccount.disabled = false
+    if (verify) otp.value = ''
   }
 }
+
+form.onsubmit = event => {
+  event.preventDefault()
+  void login(otp.disabled ? 'send' : 'verify')
+}
+resend.onclick = () => login('send')
+change.onclick = () => {
+  step(false)
+  sid.focus()
+  sid.select()
+}
 switchAccount.onclick = async () => {
-  const {error} = await supabase.auth.signOut()
+  const {error} = await supabase.auth.signOut({scope:'local'})
   if (error) note.textContent = error.message
   else await showDealer()
 }

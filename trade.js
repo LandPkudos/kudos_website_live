@@ -52,16 +52,16 @@ async function loadProfile(user) {
   document.querySelector('#dealer-hint').hidden = Boolean(business && business.has_contact && business.status !== 'declined')
   if (business?.sid && business.status !== 'declined') {
     sid.hidden = false
-    sid.textContent = 'Dealer ID: ' + business.sid + (business.status === 'approved' ? ' · Use with your account password under Dealers.' : ' · Login opens after approval.')
+    sid.textContent = 'Dealer ID: ' + business.sid + (business.status === 'approved' ? ' · Sign in under Dealers with an email OTP.' : ' · Login opens after approval.')
   }
   if (business?.status === 'approved') {
     const enter = document.createElement('a')
-    enter.href = 'dealer-shop.html'
+    enter.href = data.dealer_otp ? 'dealer-shop.html' : 'dealers.html'
     enter.textContent = 'Open dealer shop →'
     sid.append(' ',enter)
   }
   if (business && !business.has_contact && business.status !== 'declined') {
-    status.textContent = 'Complete your registration. Your SID, approval and discount category will stay the same.'
+    status.textContent = 'Complete your registration to confirm your dealer type and ID.'
     application.hidden = false
     const f = application.elements
     f.company.value = business.company
