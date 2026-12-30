@@ -6,7 +6,7 @@ const shop = document.querySelector('#dealer-shop')
 const title = document.querySelector('#dealer-title')
 const switchAccount = document.querySelector('#dealer-switch')
 
-const sid = form.elements.sid
+const identifier = form.elements.sid
 const otp = form.elements.otp
 const submit = form.querySelector('[type=submit]')
 const resend = document.querySelector('#resend-otp')
@@ -27,12 +27,12 @@ function step(verify) {
   otp.value = ''
   otp.disabled = !verify
   otp.parentElement.hidden = !verify
-  sid.readOnly = verify || signedIn
+  identifier.readOnly = verify
   resend.hidden = !verify
-  change.hidden = !verify || signedIn
-  title.textContent = verify ? 'Check your email' : 'Your dealer ID'
+  change.hidden = !verify
+  title.textContent = verify ? 'Check your email' : 'Sign in with email or ID'
   submit.textContent = verify ? 'Verify & shop' : 'Send email OTP'
-  note.textContent = verify ? 'If the ID is approved, a code has been sent to your registered email. Check your spam folder too.' : ''
+  note.textContent = verify ? 'If this matches an approved dealer, check your registered email for the code. Check your spam folder too.' : ''
   if (verify) otp.focus()
 }
 
@@ -42,7 +42,7 @@ async function showDealer() {
   signedIn = Boolean(session)
   switchAccount.hidden = !signedIn
   if (!session) {
-    sid.value = ''
+    identifier.value = ''
     form.hidden = false
     step(false)
     return
@@ -56,7 +56,7 @@ async function showDealer() {
   title.textContent = dealer?.company || 'My account'
   if (dealer?.status === 'approved') {
     if (!data.dealer_otp) {
-      sid.value = dealer.sid
+      identifier.value = dealer.sid
       form.hidden = false
       step(false)
       return
@@ -76,12 +76,12 @@ async function login(action) {
   const verify = action === 'verify'
   note.textContent = verify ? 'Checking your code…' : 'Requesting your code…'
   try {
-    const body = {action,sid:sid.value.trim().toUpperCase()}
+    const body = {action,sid:identifier.value.trim()}
     if (verify) body.otp = otp.value.trim()
     const {data,error} = await supabase.functions.invoke('dealer-login',{body})
     if (error) {
       if (error.context?.status === 429) note.textContent = 'Too many requests. Wait a minute and try again.'
-      else if (error.context?.status === 401) note.textContent = 'Check your dealer ID and code. Only approved dealers can sign in.'
+      else if (error.context?.status === 401) note.textContent = 'Check your email or dealer ID and the code. Only approved dealers can sign in.'
       else note.textContent = 'Could not reach dealer sign-in. Please try again later.'
       return
     }
@@ -102,15 +102,23 @@ async function login(action) {
   }
 }
 
+identifier.oninput = () => identifier.setCustomValidity('')
 form.onsubmit = event => {
   event.preventDefault()
+  const value = identifier.value.trim()
+  if (!/^(?:K[TCBM]P[1-9]\d{0,18}|SID-\d{4,19})$/i.test(value) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    identifier.setCustomValidity('Enter your registered email or a dealer ID such as KTP1.')
+    identifier.reportValidity()
+    return
+  }
+  identifier.value = value.includes('@') ? value.toLowerCase() : value.toUpperCase()
   void login(otp.disabled ? 'send' : 'verify')
 }
 resend.onclick = () => login('send')
 change.onclick = () => {
   step(false)
-  sid.focus()
-  sid.select()
+  identifier.focus()
+  identifier.select()
 }
 switchAccount.onclick = async () => {
   const {error} = await supabase.auth.signOut({scope:'local'})

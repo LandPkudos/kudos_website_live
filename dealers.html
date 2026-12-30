@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="account.css">
   <link rel="stylesheet" href="dealer.css">
   <script defer src="collections.js"></script>
-  <script type="module" src="dealer-login.js?v=email-code"></script>
+  <script type="module" src="dealer-login.js?v=email-or-id"></script>
 </head>
 <body>
   <header class="site-nav is-solid">
@@ -31,18 +31,18 @@
     <div>
       <p class="kicker">Dealer accounts</p>
       <h1>Dealer sign in</h1>
-      <p>Enter your approved dealer ID. We’ll send a one-time code to the email address you verified when you created your account.</p>
+      <p>Enter your registered email or dealer ID. We’ll send a one-time code to your verified account email.</p>
       <p><a href="account.html#trade">Complete registration or find your SID →</a></p>
     </div>
     <section class="account-panel">
-      <h2 id="dealer-title">Your dealer ID</h2>
+      <h2 id="dealer-title">Sign in with email or ID</h2>
       <p role="status" id="dealer-note">Checking your account…</p>
       <form id="dealer-login" class="account-fields" hidden>
-        <label>Dealer ID<input name="sid" required maxlength="23" pattern="([Kk][TtCcBbMm][Pp][1-9][0-9]{0,18}|[Ss][Ii][Dd]-[0-9]{4,19})" placeholder="e.g. KTP1" autocomplete="username" autocapitalize="characters"></label>
+        <label>Registered email or dealer ID<input name="sid" required maxlength="254" placeholder="name@example.com or KTP1" autocomplete="username" autocapitalize="none" spellcheck="false"></label>
         <label hidden>Email OTP<input name="otp" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" disabled required></label>
         <button class="button button--dark" type="submit">Send email OTP</button>
         <button type="button" id="resend-otp" hidden>Resend code</button>
-        <button type="button" id="change-id" hidden>Change dealer ID</button>
+        <button type="button" id="change-id" hidden>Change email or dealer ID</button>
       </form>
       <a class="button button--dark" href="dealer-shop.html" id="dealer-shop" hidden>Open dealer shop</a>
       <a href="account.html" id="dealer-account">My account</a>
