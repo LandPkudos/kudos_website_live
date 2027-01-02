@@ -10,9 +10,21 @@ function loadCart(key) {
 }
 if (!dealerShop) loadCart(cartKey);
 const grid=document.querySelector('#shop-grid');
+let websiteStock = null;
+function updateStock(stock) {
+  websiteStock = stock;
+  for (const variant of shopVariants.values()) variant.update();
+}
 function syncCartButtons(buttons = document.querySelectorAll('.add-item')){
   buttons.forEach(button=>{
     const added=cart.some(item=>item.key===button.dataset.cartKey);
+    const unavailable=websiteStock!==null && !(websiteStock[button.dataset.cartKey]>0);
+    button.disabled=unavailable && !added;
+    if (button.disabled) {
+      button.textContent='Out of stock';
+      button.setAttribute('aria-label','Selected size and finish out of stock');
+      return;
+    }
     button.textContent=added?'Added to cart':'Add to cart';
     button.setAttribute('aria-label',added?'Already added to cart, view cart':'Add selected size to cart');
   });
@@ -54,9 +66,15 @@ function drawProducts(){
     const colors=p[3].includes(', ')?p[3].split(', '):[p[3]];
     colors.forEach(c=>color.add(new Option(c,c)));
     const selectionKey=()=>p[0]+'|'+p[4][Number(size.value)][0]+'|'+color.value;
+    const stock=document.createElement('small');
+    stock.setAttribute('aria-live','polite');
+    button.before(stock);
     const update=()=>{
       showUnitPrice(card,p[4][Number(size.value)][1]);
       button.dataset.cartKey=selectionKey();
+      const available=websiteStock?.[button.dataset.cartKey] ?? 0;
+      stock.hidden=websiteStock===null;
+      stock.textContent=websiteStock===null?'':available>0?available+' available':'Currently unavailable';
       syncCartButtons([button]);
     };
     size.addEventListener('change',update);

@@ -6,7 +6,8 @@
   <title>Sales admin | KUDOS</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="trade.css?v=library">
-  <script type="module" src="admin.js?v=dealer-details"></script>
+  <script type="module" src="admin.js?v=inventory"></script>
+  <link rel="stylesheet" href="inventory.css">
   <link rel="stylesheet" href="dealer.css?v=dealer-details">
 
   <link rel="stylesheet" href="customer-details.css">
@@ -22,6 +23,7 @@
         <a href="#people">Customers</a>
         <a href="#customers">Dealer registrations</a>
         <a href="#sales-orders">Orders</a>
+        <a href="#inventory">Zoho Inventory</a>
         <a href="#rates">B2B discounts</a>
         <a href="#retail">Retail discounts</a>
         <a href="#downloads">Downloads</a>
@@ -68,6 +70,46 @@
         <p role="status" id="orders-note"></p>
         <div id="order-list"></div>
         <button type="button" id="older-orders" hidden>Load older orders</button>
+      </section>
+      <section id="inventory">
+        <h2>Zoho Inventory</h2>
+        <p id="zo-status" role="status"></p>
+        <details id="zo-connect" hidden>
+          <summary>Connect Zoho Inventory India</summary>
+          <p>In the <a href="https://api-console.zoho.in/" target="_blank" rel="noopener noreferrer">Zoho India API Console</a>, create a Self Client. Copy its client ID and secret here, then generate a code with these scopes and select your Inventory organization.</p>
+          <code>ZohoInventory.items.READ,ZohoInventory.contacts.READ,ZohoInventory.salesorders.READ,ZohoInventory.salesorders.CREATE</code>
+          <form id="zo-form" method="post" autocomplete="off">
+            <label>Organization ID<input name="org" inputmode="numeric" required pattern="[0-9]{5,30}"></label>
+            <label>Website sales customer ID<input name="customer" inputmode="numeric" required pattern="[0-9]{5,30}"></label>
+            <label>Client ID<input name="client_id" required maxlength="512"></label>
+            <label>Client secret<input name="client_secret" required type="password" maxlength="512"></label>
+            <label>One-time grant code<input name="code" required type="password" maxlength="512"></label>
+            <button>Connect &amp; load items</button>
+          </form>
+          <p>Use the numeric ID from an active INR customer's Zoho record. All new retail and dealer orders use this customer. Each draft includes the buyer’s contact details, delivery address, website reference and discount.</p>
+          <p>Enter credentials here only. Supabase Vault stores the connection. Stock and order sync starts after you match the variants and select Enable sync.</p>
+        </details>
+        <div id="zo-tools" hidden>
+          <div class="zo-row">
+            <button id="zo-refresh" type="button">Sync now</button>
+            <button id="zo-toggle" type="button" class="secondary">Enable sync</button>
+          </div>
+          <p id="zo-stats"></p>
+          <p>With sync enabled, only matched variants with available stock can be ordered. Stock refreshes every 30 minutes. New orders reserve stock until you confirm or void the Zoho draft and stock refreshes. When paused, checkout runs without Zoho stock checks and orders placed during the pause stay on the website.</p>
+          <h3>Match website variants to Zoho SKUs</h3>
+          <form id="zo-match">
+            <label>Website code, size or finish<input id="zo-search" type="search" placeholder="Find a product"></label>
+            <label>Website variant<select id="zo-variant" required></select></label>
+            <label>Zoho SKU or name<input id="zo-query" type="search" placeholder="Find a Zoho item"></label>
+            <label>Zoho item<select id="zo-item" required></select></label>
+            <button>Save match</button>
+            <button type="button" id="zo-remove" class="secondary">Remove match</button>
+          </form>
+          <p id="zo-current"></p>
+          <h3>Website sales orders</h3>
+          <div id="zo-orders"></div>
+        </div>
+        <p role="status" id="zo-note"></p>
       </section>
       <section id="rates">
         <h2>B2B discounts</h2>

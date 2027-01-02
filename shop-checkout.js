@@ -12,6 +12,12 @@ function priceOrder(args) {
   return supabase.rpc('store_checkout',{...args,storefront});
 }
 const access = document.querySelector('#shop-check');
+async function refreshStock() {
+  const {data,error} = await supabase.rpc('website_stock');
+  if (!error) updateStock(data);
+}
+void refreshStock();
+window.addEventListener('focus',refreshStock);
 let shopper;
 let profileVersion = 0;
 let reviewed;
@@ -182,7 +188,10 @@ if (orderForm) {
         lines: reviewed.lines, customer, expected: reviewed.price
       });
 
-      if (error) throw error;
+      if (error) {
+        void refreshStock();
+        throw error;
+      }
 
       document.querySelector('#success-copy').textContent =
         'Request ' + data.id + ' was saved. Total: ' + money(data.total) + '.';

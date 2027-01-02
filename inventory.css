@@ -1,0 +1,11 @@
+#inventory summary { cursor:pointer; font-weight:600; padding-block:12px; }
+#inventory p { margin-block:12px; max-width:80ch; overflow-wrap:anywhere; }
+#inventory code { display:block; overflow-wrap:anywhere; padding:12px; background:var(--plaster); border-radius:10px; }
+#inventory .zo-row { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-block:14px; }
+#inventory h3 { margin-top:24px; }
+#inventory form { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr)); align-items:end; }
+#inventory select, #inventory input { width:100%; max-width:100%; }
+#inventory label { min-width:0; }
+#inventory #zo-note { font-weight:600; }
+#inventory #zo-note:empty { margin:0; }
+#inventory #zo-orders p { border-top:1px solid var(--rule); padding-top:10px; }

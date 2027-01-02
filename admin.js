@@ -1,11 +1,13 @@
 import {setupCustomers} from './customer-details.js?v=registration'
 import { setupRegistration, sendRegistration, registrationView } from './dealer-form.js'
 import { supabase } from './supabase-client.js'
+import { inventoryAdmin } from './inventory-admin.js'
 import { loadDownloads } from './downloads.js'
 
 import { startOrders, stopOrders } from './sales-orders.js?v=profile'
 
 const find = selector => document.querySelector(selector)
+const inventory = inventoryAdmin(supabase)
 const people = setupCustomers(()=>save('read'))
 const feedback = find('#feedback')
 const controls = find('#controls')
@@ -208,7 +210,8 @@ async function save(action = 'read', payload = {}) {
     if (action === 'read') {
       void loadDownloads()
       startOrders()
-      if (['#sales-orders','#customers','#people'].includes(location.hash)) find(location.hash).scrollIntoView()
+      void inventory.load()
+      if (['#sales-orders','#customers','#people','#inventory'].includes(location.hash)) find(location.hash).scrollIntoView()
     }
     const pending = state.customers.filter(c => c.status === 'pending').length
     feedback.textContent = (action === 'read' ? '' : 'Saved. ') + pending + ' awaiting approval'
@@ -217,6 +220,7 @@ async function save(action = 'read', payload = {}) {
     feedback.textContent = error.message
     if (action === 'read' || error.code === 'PGRST202' || error.message.includes('Administrator')) {
       stopOrders()
+      inventory.clear()
     people.clear()
       controls.hidden = true
       feedback.textContent = 'Sign in with an approved admin account. If access is unavailable, check the Supabase setup.'
@@ -266,6 +270,7 @@ find('#refresh').onclick = () => save()
 supabase.auth.onAuthStateChange((event) => {
   if (event === 'SIGNED_OUT') {
     stopOrders()
+    inventory.clear()
     people.clear()
     registration.reset()
     find('#applications').replaceChildren()
